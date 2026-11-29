@@ -9,6 +9,7 @@
 - `Purchase` reintenta al quedar listo el píxel y marca ese canal solo tras invocarlo. GTM tiene su propia marca. Evidencia: `src/services/analytics.ts`.
 - Validar compras ficticias en Modista Web QA. Contexto, evidencia y seguimiento en [Purchase de Meta: diagnóstico y pruebas](meta-purchase-qa.md).
 - Nunca agregar email, teléfono, `fbc` o `fbp` a `custom_data` del Pixel. Las coincidencias avanzadas pertenecen a la inicialización y CAPI.
+- `URLSearchParams` convierte `+` literal en espacio: preservar `fbclid` antes de construir `fbc` y mantener el test. Seguimiento tras despliegue en [Meta fbc](meta-fbc-followup.md).
 - La atribución de una visita sale solo de la URL actual: las UTM guardadas de páginas previas no rotan la visita ni se envían. De la URL viajan únicamente `utm_*` acotadas; nunca `fbclid`, query ni el referrer completo (solo su origen). Evidencia: `src/utils/acquisition/visit-context.ts`.
 - Un evento se marca como hecho solo después de que el servidor lo acepta (2xx); 4xx no se reintenta y 0/429/5xx se reintentan 2 veces. La telemetría nunca lanza ni bloquea CTA, formulario o pago. Evidencia: `src/utils/acquisition/tracker.ts`.
 - El estado de adquisición se limpia al revocar el consentimiento (`clearMarketingIdentifiers` y el evento de consentimiento); las claves están duplicadas a propósito para evitar un ciclo de imports.

@@ -30,9 +30,10 @@ export const captureUTMParameters = (): void => {
 
   const urlParams = new URLSearchParams(window.location.search);
   const utmSource = urlParams.get('utm_source') || urlParams.get('utm'); 
-  const fbclidFromUrl = urlParams.get('fbclid');
-const fbcFromCookie = getCookie('_fbc');
-const fbc = fbclidFromUrl
+  // URLSearchParams interprets a literal + as a space; Meta click ids must keep it.
+  const fbclidFromUrl = new URLSearchParams(window.location.search.replace(/\+/g, '%2B')).get('fbclid');
+  const fbcFromCookie = getCookie('_fbc');
+  const fbc = fbclidFromUrl
     ? `fb.1.${Date.now()}.${fbclidFromUrl}`
     : fbcFromCookie;
   const fbp = getCookie('_fbp');

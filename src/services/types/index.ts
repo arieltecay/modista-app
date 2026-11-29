@@ -194,6 +194,8 @@ export interface CreateInscriptionData {
     metaFbp?: string;
     /** Honeypot anti-bots: campo invisible, debe viajar vacío */
     website?: string;
+    /** Código del intento que ve la persona; une su reclamo con los logs de Axiom. */
+    enrollmentAttemptId?: string;
 }
 
 /**
@@ -215,6 +217,8 @@ export interface CreateLandingInscriptionData {
     metaFbp?: string;
     /** Honeypot anti-bots: campo invisible, debe viajar vacío */
     website?: string;
+    /** Código del intento que ve la persona; une su reclamo con los logs de Axiom. */
+    enrollmentAttemptId?: string;
 }
 
 // ============================================

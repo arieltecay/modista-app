@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Los formularios de inscripción reportan sus errores a Axiom (por `modista-app.com/diag/enrollment`) y muestran un código que viaja en el mensaje de WhatsApp.
 - Conserva los signos `+` de `fbclid` al enviar `fbc` a Meta. QA de medición.
 - Quita el botón flotante de privacidad: el aviso (más compacto) solo aparece a quien no eligió y se reabre desde «Preferencias de privacidad» en el pie de página, la 404 y las páginas de pago.
 - El formulario de cursos mantiene el tema claro y muestra el cupón justo antes del botón de pago, igual que la landing.

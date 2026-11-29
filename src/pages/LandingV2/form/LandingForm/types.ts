@@ -20,4 +20,6 @@ export const SUBMIT_PHASE_LABEL: Record<Exclude<SubmitPhase, 'idle'>, string> = 
 export interface FormMessageState {
   type: 'success' | 'error' | 'info';
   text: string;
+  /** Código del intento fallido, para que la persona lo pase por WhatsApp. */
+  code?: string;
 }

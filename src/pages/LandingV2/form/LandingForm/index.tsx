@@ -8,6 +8,7 @@ import { SUBMIT_PHASE_LABEL } from './types';
 import type { LandingFormField } from './types';
 import type { AppliedCoupon, CourseData, LandingPageData } from '../../types';
 import { buildWhatsAppUrl, WHATSAPP_MESSAGES } from '../../../../utils/constants';
+import { withAttemptCode } from '../../../../services/enrollmentDiagnostics';
 
 interface LandingFormProps {
   course: CourseData;
@@ -160,8 +161,9 @@ const LandingForm: React.FC<LandingFormProps> = ({ course, landing, accessLabel,
           }`}
         >
           {form.formMessage.text}
+          {form.formMessage.code && <p className="mt-1 text-xs font-semibold">Código: {form.formMessage.code}</p>}
           {form.formMessage.type === 'info' && (
-            <a className="mt-2 block underline" href={buildWhatsAppUrl(WHATSAPP_MESSAGES.paymentFailure)} target="_blank" rel="noopener noreferrer">
+            <a className="mt-2 block underline" href={buildWhatsAppUrl(withAttemptCode(WHATSAPP_MESSAGES.paymentFailure, form.formMessage.code))} target="_blank" rel="noopener noreferrer">
               Contactar por WhatsApp
             </a>
           )}

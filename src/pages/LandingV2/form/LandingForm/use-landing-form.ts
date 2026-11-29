@@ -3,6 +3,7 @@ import { createLandingInscription } from '../../../../services/inscriptions';
 import { trackFormStart, trackFormError, trackFormFieldFocus, trackInscriptionSuccess, trackEnrollmentDiagnostic } from '../../../../services/analytics';
 import { resolveCheckoutDestination } from '../../../../services/payment/checkoutDestination';
 import { getEnrollmentAttribution } from '../../../../services/inscriptions/enrollmentAttribution';
+import { createAttemptId, reportEnrollmentFailure } from '../../../../services/enrollmentDiagnostics';
 import {
   validateEmailAddress,
   validateFullName,
@@ -130,6 +131,8 @@ export const useLandingForm = ({ course, landing, appliedCoupon }: UseLandingFor
     setFormMessage(null);
     trackEnrollmentDiagnostic('submitted');
     trackV2('form_submit', { courseId, courseTitle: course.title });
+    const attemptId = createAttemptId();
+    const startedAt = Date.now();
 
     let responseInvalid = false;
     try {
@@ -144,6 +147,7 @@ export const useLandingForm = ({ course, landing, appliedCoupon }: UseLandingFor
         couponCode: appliedCoupon?.code,
         ...getEnrollmentAttribution(),
         website: formData.website,
+        enrollmentAttemptId: attemptId,
       };
 
       const response = await createLandingInscription(payload);
@@ -188,6 +192,9 @@ export const useLandingForm = ({ course, landing, appliedCoupon }: UseLandingFor
       if (destination) {
         setPhase('redirecting');
         trackEnrollmentDiagnostic(destination.kind === 'recovery' ? 'checkout_unavailable' : 'payment_redirect_attempt');
+        if (destination.kind === 'recovery') {
+          void reportEnrollmentFailure({ attemptId, form: 'landing', stage: 'checkout_unavailable', kind: 'checkout_unavailable', durationMs: Date.now() - startedAt });
+        }
         if (destination.kind === 'payment') {
           trackV2('redirect_to_payment', {
             courseId: payload.courseId,
@@ -207,6 +214,14 @@ export const useLandingForm = ({ course, landing, appliedCoupon }: UseLandingFor
       setFormMessage({ type: 'success', text: '¡Inscripción exitosa! Revisá tu email para completar el pago.' });
     } catch (error) {
       trackEnrollmentDiagnostic(responseInvalid ? 'response_invalid' : 'api_failed');
+      void reportEnrollmentFailure({
+        attemptId,
+        form: 'landing',
+        stage: responseInvalid ? 'response_invalid' : 'api_failed',
+        kind: responseInvalid ? 'invalid_response' : undefined,
+        error,
+        durationMs: Date.now() - startedAt,
+      });
       const errorMessage = error instanceof Error ? error.message : 'Error al procesar la inscripción';
       setPhase('idle');
       submittingRef.current = false;
@@ -218,6 +233,7 @@ export const useLandingForm = ({ course, landing, appliedCoupon }: UseLandingFor
         text: isDuplicate
           ? 'Ya tenés una inscripción con este email para este curso. Si no recibiste el correo o el link de pago, contactanos por WhatsApp.'
           : errorMessage,
+        code: attemptId,
       });
       trackFormError('landing_form_v2', 'Landing V2 Form', 'submit', errorMessage);
       // Auto-scroll al mensaje para que no quede fuera de pantalla en mobile

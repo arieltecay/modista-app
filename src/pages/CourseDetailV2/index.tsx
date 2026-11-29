@@ -11,11 +11,18 @@ import { getOptimizedUrl } from '../../utils/image-utils';
 import { hasMarketingConsent } from '../../utils/privacy-consent';
 import { useCourseDetail } from './hooks/use-course-detail';
 import CourseDetailV2Skeleton from './components/CourseDetailV2Skeleton';
+import { createAttemptId, reportEnrollmentFailure } from '../../services/enrollmentDiagnostics';
 
 // A nivel de MÓDULO (no dentro del componente): un lazy() creado en cada render haría que el
 // <Suspense> vuelva al fallback en cada re-render (parpadeo del formulario).
 const loadInscriptionForm = () => import('../../components/InscriptionForm');
-const InscriptionForm = lazy(loadInscriptionForm);
+// Si el chunk no baja (deploy con un service worker viejo, red cortada), queda en Axiom antes de fallar.
+const InscriptionForm = lazy(() =>
+  loadInscriptionForm().catch((error: unknown) => {
+    void reportEnrollmentFailure({ attemptId: createAttemptId(), form: 'course', stage: 'form_load_failed', kind: 'chunk_load', error, durationMs: 0 });
+    throw error;
+  }),
+);
 
 /**
  * Course Detail V2 — página de venta orgánica (componente presentacional).

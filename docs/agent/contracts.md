@@ -11,3 +11,5 @@
 - El campo de cupón muestra un mensaje de espera ante 429 (30 intentos fallidos) y el reintento de pago (`PaymentFailure`) explica el 409 de cupón vencido (`src/utils/paymentRetryMessage.ts`).
 - El campo de cupón de `InscriptionForm` solo se muestra si `GET /api/coupons/availability` responde `available: true` para el curso (si falla, queda oculto; un cupón ya aplicado siempre se ve). Evidencia: `src/components/InscriptionForm/useCouponAvailability.ts`.
 - Si `POST /api/inscriptions{,/landing}` crea un curso pago sin URL de checkout, el cliente abre `/payment/failure?inscription_id=<id>&reason=checkout_unavailable`; la pantalla ofrece `POST /api/payment/create-preference`. Evidencia: `src/services/payment/checkoutDestination.ts`.
+
+- Diagnóstico de inscripción (`src/services/enrollmentDiagnostics/`): ante un fallo, `reportEnrollmentFailure` manda por `sendBeacon` (`text/plain`) a `/diag/enrollment` (Cloudflare Function `functions/diag/enrollment.ts` → `POST /api/diagnostics/enrollment`; en dev, directo a la API). Solo los campos del esquema de la API; nunca los datos del formulario. Cada envío lleva `enrollmentAttemptId`, que el usuario ve como «Código».

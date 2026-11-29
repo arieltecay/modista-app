@@ -9,6 +9,7 @@ import {
 } from '../../services/analytics';
 import { resolveCheckoutDestination } from '../../services/payment/checkoutDestination';
 import { getEnrollmentAttribution } from '../../services/inscriptions/enrollmentAttribution';
+import { createAttemptId, reportEnrollmentFailure, withAttemptCode } from '../../services/enrollmentDiagnostics';
 import Spinner from '../Spinner';
 import TurnoSelector from '../TurnoSelector';
 import CouponField from '../CouponField';
@@ -120,6 +121,8 @@ const InscriptionForm: React.FC<InscriptionFormProps> = ({ course }) => {
     }
 
     trackEnrollmentDiagnostic('submitted');
+    const attemptId = createAttemptId();
+    const startedAt = Date.now();
 
     import('../../utils/funnel-tracker').then(({ trackFunnel }) => {
       trackFunnel('form_submit', { courseId: course?.id || course?._id || '1', courseTitle: course?.title });
@@ -139,6 +142,7 @@ const InscriptionForm: React.FC<InscriptionFormProps> = ({ course }) => {
         turnoId: selectedTurnoId,
         couponCode: appliedCoupon?.code,
         ...getEnrollmentAttribution(),
+        enrollmentAttemptId: attemptId,
       };
 
       const inscriptionResponse = await createInscription(inscriptionData);
@@ -173,6 +177,9 @@ const InscriptionForm: React.FC<InscriptionFormProps> = ({ course }) => {
 
       if (destination) {
         trackEnrollmentDiagnostic(destination.kind === 'recovery' ? 'checkout_unavailable' : 'payment_redirect_attempt');
+        if (destination.kind === 'recovery') {
+          void reportEnrollmentFailure({ attemptId, form: 'course', stage: 'checkout_unavailable', kind: 'checkout_unavailable', durationMs: Date.now() - startedAt });
+        }
         if (destination.kind === 'payment') {
           import('../../utils/funnel-tracker').then(({ trackFunnel }) => {
             trackFunnel('redirect_to_payment', { courseId: course?.id || course?._id || '1', courseTitle: course?.title, inscriptionId });
@@ -190,8 +197,16 @@ const InscriptionForm: React.FC<InscriptionFormProps> = ({ course }) => {
 
     } catch (error) {
       trackEnrollmentDiagnostic(responseInvalid ? 'response_invalid' : 'api_failed');
+      void reportEnrollmentFailure({
+        attemptId,
+        form: 'course',
+        stage: responseInvalid ? 'response_invalid' : 'api_failed',
+        kind: responseInvalid ? 'invalid_response' : undefined,
+        error,
+        durationMs: Date.now() - startedAt,
+      });
       const errorMessage = (error instanceof Error && error.message) || 'Ocurrió un error al enviar tu inscripción. Por favor, intenta de nuevo.';
-      setFormMessage({ type: 'error', text: errorMessage });
+      setFormMessage({ type: 'error', text: errorMessage, code: attemptId });
     } finally {
       setLoading(false);
     }
@@ -425,8 +440,9 @@ const InscriptionForm: React.FC<InscriptionFormProps> = ({ course }) => {
                 <div className={`text-center p-3 rounded-md mt-4 ${formMessage.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
                   }`}>
                   {formMessage.text}
+                  {formMessage.code && <p className="mt-1 text-xs font-semibold">Código: {formMessage.code}</p>}
                   {formMessage.type === 'error' && (
-                    <a className="mt-2 block underline" href={buildWhatsAppUrl(WHATSAPP_MESSAGES.paymentFailure)} target="_blank" rel="noopener noreferrer">
+                    <a className="mt-2 block underline" href={buildWhatsAppUrl(withAttemptCode(WHATSAPP_MESSAGES.paymentFailure, formMessage.code))} target="_blank" rel="noopener noreferrer">
                       Contactar por WhatsApp
                     </a>
                   )}

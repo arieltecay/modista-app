@@ -28,6 +28,8 @@ export interface InscriptionFormErrors {
 export interface FormMessage {
   type: 'success' | 'error';
   text: string;
+  /** Código del intento fallido, para que la persona lo pase por WhatsApp. */
+  code?: string;
 }
 
 export interface InscriptionFormProps {

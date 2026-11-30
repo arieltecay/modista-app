@@ -14,3 +14,8 @@ Si está disponible, leer también el `AGENTS.md` del proyecto padre. Leer `docs
 - No llamar a `GET /api/courses/:id` desde el edge (dispara CAPI). No hacer esperar a la API a las personas: solo los bots. El texto de `<SEO>` y el del edge salen de las mismas funciones (`text.ts`, `landing.ts`, `PAGE_COPY`); si difieren, React 19 duplica los tags.
 - Antes de tocar esto, leer [docs/agent/seo-edge.md](docs/agent/seo-edge.md) y correr `npx vitest run src/services/seo`.
 
+
+## Estructura de `src/utils`
+
+- Toda utilidad nueva va en su propia carpeta: `src/utils/<nombre>/index.ts`, con su test (`<nombre>.test.ts`) y `types.ts` si los necesita. Nombre de carpeta en camelCase. Modelo: `src/utils/acquisition/`.
+- Los archivos sueltos que ya existen (`couponCheck.ts`, `utm-tracking.ts`, etc.) son legacy: no moverlos de a uno; se ordenarán en un refactor completo aparte.

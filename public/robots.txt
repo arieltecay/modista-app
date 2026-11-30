@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+# Páginas privadas o de resultado de pago: no aportan a la búsqueda.
+Disallow: /payment/
+Disallow: /factura/
 
-# Sitemap
+# Sitemap (lo genera functions/sitemap.xml.ts con los cursos activos)
 Sitemap: https://modista-app.com/sitemap.xml

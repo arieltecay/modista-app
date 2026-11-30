@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import V2Layout from '../../components/V2Layout';
 import CourseCardV2 from '../../components/CourseCardV2';
+import { PAGE_COPY } from '../../services/seo/pages';
 import SEO from '../../components/SEO';
 import { useVisibleCourses } from '../../hooks/use-visible-courses';
 
@@ -22,10 +23,7 @@ const CoursesV2: React.FC = () => {
 
   return (
     <V2Layout>
-      <SEO
-        title="Cursos de Costura — Modista"
-        description="Catálogo completo: cursos online de costura, moldería y diseño, y talleres presenciales en Tucumán."
-      />
+      <SEO {...PAGE_COPY['/cursos']} />
 
       <section className="py-12 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">

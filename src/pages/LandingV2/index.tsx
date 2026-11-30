@@ -5,6 +5,7 @@ import PrivacyNotice from '../../components/PrivacyNotice';
 import { PrivacyPreferencesButton } from '../../components/PrivacyPreferencesButton';
 import FaqSection from '../../components/FaqSection';
 import { getOptimizedUrl } from '../../utils/image-utils';
+import { CAMISAS_PRESALE_SLUG, getLandingCopy } from '../../services/seo/landing';
 import { useLandingData } from '../../hooks/use-landing-data';
 import { BENEFITS } from './data';
 import StitchDivider from './components/StitchDivider';
@@ -21,9 +22,6 @@ import { trackV2, useScrollDepthTracking } from './hooks/use-landing-tracking';
 import { trackCourseView } from '../../services/analytics';
 import { useMarketingConsent } from '../../hooks/use-marketing-consent';
 import { META_PIXEL_READY_EVENT } from '../../services/meta-pixel';
-
-const CAMISAS_PRESALE_DESCRIPTION =
-  'Aprendé a crear una camisa a medida y a confeccionar distintos tipos de cuellos, paso a paso y con explicaciones claras. Inscribite hoy en la preventa y el 23 de noviembre recibirás acceso completo a todas las clases grabadas, para avanzar a tu ritmo y sin vencimiento.';
 
 /**
  * Landing Page V2 — "Atelier Digital".
@@ -67,9 +65,8 @@ const LandingPageV2: React.FC = () => {
     return <Navigate to="/cursos" replace />;
   }
 
-  const isCamisasPreSale = landing.slug === 'curso-online-de-camisas';
-  const description = landing.customDescription || (isCamisasPreSale ? CAMISAS_PRESALE_DESCRIPTION : course.shortDescription);
-  const title = landing.customTitle || course.title;
+  const isCamisasPreSale = landing.slug === CAMISAS_PRESALE_SLUG;
+  const { title, description } = getLandingCopy(landing.slug, landing, course);
   const accessLabel = isCamisasPreSale ? 'Acceso completo desde el 23/11' : 'Acceso al finalizar la compra';
   const accessDescription = isCamisasPreSale ? 'Recibís las clases el 23/11' : 'Recibís el curso al completar el pago';
   const price = {

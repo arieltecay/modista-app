@@ -1,5 +1,6 @@
 import React from 'react';
 import V2Layout from '../../components/V2Layout';
+import { PAGE_COPY } from '../../services/seo/pages';
 import SEO from '../../components/SEO';
 import { getOptimizedUrl } from '../../utils/image-utils';
 
@@ -10,10 +11,7 @@ import { getOptimizedUrl } from '../../utils/image-utils';
 const AboutV2: React.FC = () => (
   <V2Layout>
     <section id="about" className="py-20 bg-background">
-      <SEO
-        title="Sobre Mí"
-        description="Conoce a Mica Guevara, modista de alta costura y creadora de Modista App. Pasión por la enseñanza y el arte de la costura."
-      />
+      <SEO {...PAGE_COPY['/sobre-mi']} />
       <div className="container mx-auto px-6">
         <div className="flex flex-col md:flex-row items-center">
           <div className="md:w-1/2 mb-8 md:mb-0 text-center">

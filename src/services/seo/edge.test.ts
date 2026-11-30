@@ -69,6 +69,16 @@ describe('renderPage edge cases', () => {
     expect(fetchApi).not.toHaveBeenCalled();
   });
 
+  it('keeps the generic shell when the service worker precaches index.html (Cloudflare redirects it to /)', async () => {
+    const response = await renderPage({ ...HUMAN, pathname: '/', fetchDest: 'empty' }, html(), vi.fn(), API);
+    expect(await response.text()).toBe(INDEX_HTML);
+  });
+
+  it('writes the tags for document navigations', async () => {
+    const response = await renderPage({ ...HUMAN, pathname: '/', fetchDest: 'document' }, html(), vi.fn(), API);
+    expect(await response.text()).toContain('Academia de Costura');
+  });
+
   it('drops the static validators so a stale 304 cannot hide new copy', async () => {
     const response = await renderPage({ ...HUMAN, pathname: '/tarifario' }, html(), vi.fn(), API);
     expect(response.headers.get('etag')).toBeNull();

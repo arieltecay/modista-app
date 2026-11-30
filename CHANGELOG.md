@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Las páginas servidas por el service worker ya no arrastran los meta tags de la home.
 - Las páginas y los cursos muestran título, descripción e imagen propios en Google y en las vistas previas de WhatsApp/Meta; el sitemap se genera con los cursos activos.
 - Los formularios de inscripción reportan sus errores a Axiom (por `modista-app.com/diag/enrollment`) y muestran un código que viaja en el mensaje de WhatsApp.
 - Conserva los signos `+` de `fbclid` al enviar `fbc` a Meta. QA de medición.

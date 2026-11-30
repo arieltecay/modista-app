@@ -25,5 +25,6 @@ export async function onRequest(context: {
   headers.delete('if-modified-since');
   const page = await context.env.ASSETS.fetch(new Request(`${url.origin}/index.html`, { method: 'GET', headers }));
   const userAgent = context.request.headers.get('user-agent') || '';
-  return renderPage({ pathname: url.pathname, userAgent }, page, fetch, context.env.SEO_API_URL || DEFAULT_API_URL);
+  const fetchDest = context.request.headers.get('sec-fetch-dest') || undefined;
+  return renderPage({ pathname: url.pathname, userAgent, fetchDest }, page, fetch, context.env.SEO_API_URL || DEFAULT_API_URL);
 }

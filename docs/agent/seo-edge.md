@@ -14,6 +14,7 @@ La app es una SPA: Google tarda en renderizarla y WhatsApp, Facebook e Instagram
 - **No editar el título o la descripción de una página fija en el JSX:** se cambian en `PAGE_COPY`.
 - **`index.html` debe conservar `<title>Modista App</title>`:** `injectMeta` lo reemplaza, y sin él no inserta nada.
 - **Usar `html.replace(..., () => tags)` con función:** un `$` del CMS rompe el HTML si se pasa un string.
+- **No inyectar si `Sec-Fetch-Dest` no es `document`.** El SW precachea `/index.html`, Cloudflare lo redirige a `/` y esa copia es el shell de todas las rutas: con tags de la home, quedaban duplicados en cada página servida por el SW (visto en producción el 2026-11-29).
 - **La lógica y los tests van en `src/services/seo/`**, no en `functions/`: un `*.test.ts` dentro de `functions/` rompe el deploy.
 
 ## Verificar después de un cambio

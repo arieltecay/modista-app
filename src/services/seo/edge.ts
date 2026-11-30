@@ -90,6 +90,9 @@ export const renderPage = async (
   apiUrl: string,
 ): Promise<Response> => {
   if (!page.ok || !page.headers.get('content-type')?.includes('text/html')) return page;
+  // The service worker precaches `/index.html` (Cloudflare redirects it to `/`) with `fetch()`: that copy is the shell
+  // for every route, so it must stay generic or the home tags linger on other pages.
+  if (request.fetchDest && request.fetchDest !== 'document') return page;
   const meta = await resolveMeta(request, fetchApi, apiUrl);
   if (!meta) return page;
 

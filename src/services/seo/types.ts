@@ -34,6 +34,8 @@ export interface PageMeta {
 export interface PageRequest {
   pathname: string;
   userAgent: string;
+  /** `Sec-Fetch-Dest`; browsers send `document` on navigations, crawlers usually send nothing. */
+  fetchDest?: string;
 }
 
 /** Fetch used by the edge to read the public API. */

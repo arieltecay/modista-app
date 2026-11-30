@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+- Documenta que las utilidades nuevas van en su carpeta dentro de `src/utils` (`AGENTS.md`).
+- Las páginas del sitio comparten una sola espera de carga con el fondo crema (token `atelier-canvas`); cubierto por `src/App.test.tsx`.
+- Elimina el chequeo `test:camisas-preventa` (`scripts/validate-camisas-preventa.mjs`): la preventa terminó el 23/11 y el script ya fallaba.
 - Documenta el monitoreo en Google Search Console (propiedad verificada y sitemap enviado).
 - Las páginas servidas por el service worker ya no arrastran los meta tags de la home.
 - Las páginas y los cursos muestran título, descripción e imagen propios en Google y en las vistas previas de WhatsApp/Meta; el sitemap se genera con los cursos activos.

@@ -8,7 +8,6 @@
     "build": "vite build",
     "lint": "eslint .",
     "test": "vitest run src",
-    "test:camisas-preventa": "node scripts/validate-camisas-preventa.mjs",
     "test:performance": "tsx --test tests/performance/*.test.mjs",
     "preview": "vite preview"
   },

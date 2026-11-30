@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import GoogleTagManager from './components/GoogleTagManager';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Outlet, Routes, Route, useLocation } from 'react-router-dom';
 import Spinner from './components/Spinner';
 import ScrollToTop from './components/ScrollToTop';
 import { Toaster } from 'react-hot-toast';
@@ -68,17 +68,22 @@ function App() {
               {/* ============================================================
                   CANÓNICAS — Sitio "Atelier Digital" (v2)
                   Estas son las rutas que ven los usuarios y las campañas.
-                  Cada página v2 trae su propio V2Layout.
+                  Cada página v2 trae su propio V2Layout. Mientras cargan,
+                  comparten un fallback con el fondo crema del sitio.
                   ============================================================ */}
-              <Route path="/" element={
-                <Suspense fallback={<div className="min-h-screen bg-[#FAF7F2]" />}>
-                  <HomeV2 />
-                </Suspense>
-              } />
-              <Route path="/cursos" element={<Suspense fallback={<div className="min-h-screen bg-[#FAF7F2]" />}><CoursesV2 /></Suspense>} />
-              <Route path="/cursos/:id" element={<Suspense fallback={<div className="min-h-screen bg-[#FAF7F2]" />}><CourseDetailV2 /></Suspense>} />
-              <Route path="/tarifario" element={<Suspense fallback={<div className="min-h-screen bg-[#FAF7F2]" />}><TariffV2 /></Suspense>} />
-              <Route path="/sobre-mi" element={<Suspense fallback={<div className="min-h-screen bg-[#FAF7F2]" />}><AboutV2 /></Suspense>} />
+              <Route element={<Suspense fallback={<div className="min-h-screen bg-atelier-canvas" />}><Outlet /></Suspense>}>
+                <Route index element={<HomeV2 />} />
+                <Route path="cursos" element={<CoursesV2 />} />
+                <Route path="cursos/:id" element={<CourseDetailV2 />} />
+                <Route path="tarifario" element={<TariffV2 />} />
+                <Route path="sobre-mi" element={<AboutV2 />} />
+
+                {/* Legal: contenido canónico con Layout v1 (sin rediseño, a propósito) */}
+                <Route element={<Layout />}>
+                  <Route path="privacidad" element={<PrivacyPolicyPage />} />
+                  <Route path="terminos" element={<TermsOfServicePage />} />
+                </Route>
+              </Route>
 
               {/* Landing Pages de Campaña (puerta de entrada de Meta Ads) */}
               <Route path="/lp/:slug" element={
@@ -86,12 +91,6 @@ function App() {
                   <LandingPageV2 />
                 </Suspense>
               } />
-
-              {/* Legal: contenido canónico con Layout v1 (sin rediseño, a propósito) */}
-              <Route path="/" element={<Suspense fallback={<div className="min-h-screen bg-[#FAF7F2]" />}><Layout /></Suspense>}>
-                <Route path="privacidad" element={<PrivacyPolicyPage />} />
-                <Route path="terminos" element={<TermsOfServicePage />} />
-              </Route>
 
               {/* Retorno de MercadoPago - sin Layout (UX dedicada) */}
               <Route path="/payment/success" element={

@@ -23,6 +23,12 @@ La app es una SPA: Google tarda en renderizarla y WhatsApp, Facebook e Instagram
 - `curl -A "WhatsApp/2" https://modista-app.com/cursos/<uuid> | grep og:` debe mostrar los datos del curso.
 - `curl https://modista-app.com/sitemap.xml` debe listar los cursos.
 
+## Monitoreo (Google Search Console)
+- Propiedad de dominio `modista-app.com`, verificada por DNS (TXT `google-site-verification` en Cloudflare: no borrarlo). Panel: https://search.google.com/search-console?resource_id=sc-domain%3Amodista-app.com
+- Sitemap `https://modista-app.com/sitemap.xml` enviado el 2026-11-29: Correcto, 14 páginas. Se vuelve a leer solo; no hace falta reenviarlo al sumar cursos.
+- Qué mirar: **Páginas** (indexadas y por qué no), **Rendimiento** (búsquedas, clics, CTR), **Sitemaps** (que siga en Correcto).
+- Los `Disallow: /` de más en `robots.txt` los agrega el robots.txt gestionado de Cloudflare: bloquean solo crawlers de entrenamiento de IA, no a Google.
+
 ## Pendiente
-- Enviar el sitemap en Google Search Console.
-- Rutas inexistentes siguen respondiendo 200 (soft 404 de la SPA).
+- Rutas inexistentes siguen respondiendo 200 (soft 404 de la SPA): Search Console puede marcarlas como "soft 404".
+- Hay dos `<title>` en el navegador (el del HTML y el que agrega React 19); ya pasaba antes de este cambio y Google usa el correcto.

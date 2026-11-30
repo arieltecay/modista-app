@@ -1,0 +1,110 @@
+import { buildCourseMeta, buildLandingMeta, getStaticPageMeta, injectMeta, normalizePath } from './meta';
+import { buildSitemap } from './sitemap';
+import type { ApiFetch, PageMeta, PageRequest, SeoCourse, SeoLanding } from './types';
+
+const API_TIMEOUT_MS = 1500;
+
+/**
+ * Search engines and link-preview bots. Only they wait for the API: people (and the paid landing's LCP)
+ * get the HTML right away, and React writes the same tags after loading.
+ */
+const CRAWLER_UA =
+  /bot\b|crawl|spider|slurp|facebookexternalhit|facebookcatalog|meta-externalagent|whatsapp|telegram|twitter|linkedin|pinterest|discord|slack|embedly|skype|google-inspectiontool|bingpreview|applebot|yandex|baidu/i;
+
+const isCrawler = (userAgent: string): boolean => CRAWLER_UA.test(userAgent);
+
+const safeDecode = (value: string): string | null => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+};
+
+/** Raw course as the API sends it: `uuid` is the public id. */
+interface ApiCourse {
+  title: string;
+  uuid?: string;
+  id?: string;
+  _id?: string;
+  shortDescription?: string;
+  description?: string;
+  imageUrl?: string;
+  status?: string;
+  updatedAt?: string;
+}
+
+interface LandingFull {
+  data?: { landing?: SeoLanding; course?: ApiCourse };
+}
+
+const toSeoCourse = (course: ApiCourse): SeoCourse => ({
+  ...course,
+  id: course.uuid || course.id || course._id || '',
+});
+
+/** Short timeout and edge cache: a slow API must never delay the page. */
+const getJson = async <T>(fetchApi: ApiFetch, url: string): Promise<T | null> => {
+  try {
+    const init = { signal: AbortSignal.timeout(API_TIMEOUT_MS), cf: { cacheTtl: 300, cacheEverything: true } };
+    const response = await fetchApi(url, init);
+    return response.ok ? ((await response.json()) as T) : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Public course list. Never `/courses/:id`: that endpoint sends CAPI events. */
+const getCourses = async (fetchApi: ApiFetch, apiUrl: string): Promise<SeoCourse[]> => {
+  const courses = await getJson<ApiCourse[]>(fetchApi, `${apiUrl}/courses`);
+  return Array.isArray(courses) ? courses.map(toSeoCourse) : [];
+};
+
+const resolveMeta = async (request: PageRequest, fetchApi: ApiFetch, apiUrl: string): Promise<PageMeta | null> => {
+  const path = normalizePath(request.pathname);
+  const staticMeta = getStaticPageMeta(path);
+  if (staticMeta) return staticMeta;
+  if (!isCrawler(request.userAgent)) return null;
+
+  const [, section, key, ...rest] = path.split('/');
+  const id = key && !rest.length ? safeDecode(key) : null;
+  if (!id) return null;
+
+  if (section === 'cursos') {
+    const course = (await getCourses(fetchApi, apiUrl)).find((item) => item.id === id);
+    return course ? buildCourseMeta(course) : null;
+  }
+  if (section === 'lp') {
+    const full = await getJson<LandingFull>(fetchApi, `${apiUrl}/landings/slug/${encodeURIComponent(id)}/full`);
+    const { landing, course } = full?.data ?? {};
+    return landing && course ? buildLandingMeta(id, landing, toSeoCourse(course)) : null;
+  }
+  return null;
+};
+
+/** Writes the route's meta tags into the SPA's `index.html`; any failure serves the page unchanged. */
+export const renderPage = async (
+  request: PageRequest,
+  page: Response,
+  fetchApi: ApiFetch,
+  apiUrl: string,
+): Promise<Response> => {
+  if (!page.ok || !page.headers.get('content-type')?.includes('text/html')) return page;
+  const meta = await resolveMeta(request, fetchApi, apiUrl);
+  if (!meta) return page;
+
+  const headers = new Headers(page.headers);
+  // The static file's validators would answer 304 with stale meta after the copy changes.
+  ['content-length', 'etag', 'last-modified'].forEach((name) => headers.delete(name));
+  return new Response(injectMeta(await page.text(), meta), { status: page.status, headers });
+};
+
+export const renderSitemap = async (fetchApi: ApiFetch, apiUrl: string): Promise<Response> => {
+  const courses = await getCourses(fetchApi, apiUrl);
+  return new Response(buildSitemap(courses), {
+    headers: {
+      'content-type': 'application/xml; charset=utf-8',
+      'cache-control': courses.length ? 'public, max-age=3600' : 'public, max-age=300',
+    },
+  });
+};

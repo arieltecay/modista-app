@@ -7,6 +7,7 @@ import {
 } from '../../services/tariff/types';
 import Spinner from '../../components/Spinner';
 import ErrorCard from '../../components/ErrorCard';
+import { PAGE_COPY } from '../../services/seo/pages';
 import SEO from '../../components/SEO';
 import { getAvailableTariffMetadata as fetchAvailableTariffMetadata, getTariffs as fetchTariffs, searchTariffItems } from '../../services/tariff/tariffService';
 import { TariffModista, TariffAltaCostura, TariffArreglos, DynamicTariffSection } from './components';
@@ -153,10 +154,7 @@ const TariffV2: FC = () => {
 
   return (
     <V2Layout>
-      <SEO
-        title="Tarifario de Arreglos y Confección a Medida"
-        description="Precios de servicios de modista: dobladillos, cierres, botones, ajustes y confección a medida. Presupuesto sin cargo."
-      />
+      <SEO {...PAGE_COPY['/tarifario']} />
       <div className="py-12 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
           {loadingMeta ? (

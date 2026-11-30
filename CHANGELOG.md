@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Las páginas y los cursos muestran título, descripción e imagen propios en Google y en las vistas previas de WhatsApp/Meta; el sitemap se genera con los cursos activos.
 - Los formularios de inscripción reportan sus errores a Axiom (por `modista-app.com/diag/enrollment`) y muestran un código que viaja en el mensaje de WhatsApp.
 - Conserva los signos `+` de `fbclid` al enviar `fbc` a Meta. QA de medición.
 - Quita el botón flotante de privacidad: el aviso (más compacto) solo aparece a quien no eligió y se reabre desde «Preferencias de privacidad» en el pie de página, la 404 y las páginas de pago.

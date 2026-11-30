@@ -1,0 +1,91 @@
+import { describe, expect, it, vi } from 'vitest';
+import { renderPage, renderSitemap } from './edge';
+
+const API = 'https://api.test/api';
+const BOT = { userAgent: 'WhatsApp/2.23.20.0' };
+const HUMAN = { userAgent: 'Mozilla/5.0 (iPhone) Safari/604.1' };
+const INDEX_HTML = '<html><head><title>Modista App</title></head><body></body></html>';
+const COURSE = { uuid: 'c-1', title: 'Batas para todos', shortDescription: 'Batas paso a paso', status: 'active' };
+
+const html = () =>
+  new Response(INDEX_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', etag: '"static"' } });
+const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
+
+describe('renderPage', () => {
+  it('writes the fixed copy of a known page without calling the API', async () => {
+    const fetchApi = vi.fn();
+    const response = await renderPage({ ...HUMAN, pathname: '/tarifario' }, html(), fetchApi, API);
+    expect(await response.text()).toContain('Tarifario de Arreglos');
+    expect(fetchApi).not.toHaveBeenCalled();
+  });
+
+  it('reads a course from the public list, never from /courses/:id (it fires CAPI)', async () => {
+    const fetchApi = vi.fn().mockResolvedValue(json([COURSE]));
+    const response = await renderPage({ ...BOT, pathname: '/cursos/c-1' }, html(), fetchApi, API);
+    expect(fetchApi).toHaveBeenCalledWith(`${API}/courses`, expect.anything());
+    expect(await response.text()).toContain('<title>Batas para todos | Modista App</title>');
+  });
+
+  it('reads a landing from its public endpoint', async () => {
+    const fetchApi = vi.fn().mockResolvedValue(json({ data: { landing: { customTitle: 'Camisas' }, course: COURSE } }));
+    const response = await renderPage({ ...BOT, pathname: '/lp/camisas' }, html(), fetchApi, API);
+    expect(fetchApi).toHaveBeenCalledWith(`${API}/landings/slug/camisas/full`, expect.anything());
+    expect(await response.text()).toContain('Camisas | Modista App');
+  });
+
+  it('keeps the original page when the API fails or the course is missing', async () => {
+    const failing = vi.fn().mockRejectedValue(new Error('down'));
+    expect(await (await renderPage({ ...BOT, pathname: '/cursos/c-1' }, html(), failing, API)).text()).toBe(INDEX_HTML);
+    const empty = vi.fn().mockResolvedValue(json([]));
+    expect(await (await renderPage({ ...BOT, pathname: '/cursos/c-1' }, html(), empty, API)).text()).toBe(INDEX_HTML);
+  });
+
+  it('does not touch routes without meta or non-HTML responses', async () => {
+    const fetchApi = vi.fn();
+    expect(await (await renderPage({ ...BOT, pathname: '/payment/success' }, html(), fetchApi, API)).text()).toBe(
+      INDEX_HTML,
+    );
+    const notFound = new Response('x', { status: 404, headers: { 'content-type': 'text/html' } });
+    expect((await renderPage({ ...BOT, pathname: '/tarifario' }, notFound, fetchApi, API)).status).toBe(404);
+  });
+});
+
+describe('renderPage edge cases', () => {
+  it('does not make people wait for the API on course and landing pages', async () => {
+    const fetchApi = vi.fn();
+    const response = await renderPage({ ...HUMAN, pathname: '/cursos/c-1' }, html(), fetchApi, API);
+    expect(fetchApi).not.toHaveBeenCalled();
+    expect(await response.text()).toBe(INDEX_HTML);
+  });
+
+  it('serves the page instead of crashing on a malformed URL', async () => {
+    const response = await renderPage({ ...BOT, pathname: '/cursos/%E0' }, html(), vi.fn(), API);
+    expect(await response.text()).toBe(INDEX_HTML);
+  });
+
+  it('ignores paths deeper than a course', async () => {
+    const fetchApi = vi.fn();
+    await renderPage({ ...BOT, pathname: '/cursos/c-1/extra' }, html(), fetchApi, API);
+    expect(fetchApi).not.toHaveBeenCalled();
+  });
+
+  it('drops the static validators so a stale 304 cannot hide new copy', async () => {
+    const response = await renderPage({ ...HUMAN, pathname: '/tarifario' }, html(), vi.fn(), API);
+    expect(response.headers.get('etag')).toBeNull();
+  });
+});
+
+describe('renderSitemap', () => {
+  it('serves XML with the courses', async () => {
+    const response = await renderSitemap(vi.fn().mockResolvedValue(json([COURSE])), API);
+    expect(response.headers.get('content-type')).toContain('application/xml');
+    expect(await response.text()).toContain('/cursos/c-1');
+  });
+
+  it('serves the fixed pages with a short cache when the API fails', async () => {
+    const response = await renderSitemap(vi.fn().mockRejectedValue(new Error('down')), API);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('public, max-age=300');
+    expect(await response.text()).not.toContain('/cursos/');
+  });
+});

@@ -1,0 +1,27 @@
+# SEO en el edge (meta tags y sitemap)
+
+## Por qué existe
+La app es una SPA: Google tarda en renderizarla y WhatsApp, Facebook e Instagram no ejecutan JS. Antes, todo link compartido mostraba solo "Modista App", sin foto ni descripción. Por eso `functions/[[path]].ts` escribe los meta tags de cada ruta en `index.html` y `functions/sitemap.xml.ts` arma el sitemap con los cursos activos.
+
+## Reglas (no revertir sin evidencia)
+- **No volver a un `public/sitemap.xml` estático.** Quedaba desactualizado: 4 URLs, sin cursos.
+- **No usar `GET /api/courses/:id` en el edge.** Dispara CAPI: cada bot contaría como una visita en Meta. Usar la lista pública `/api/courses`.
+- **No consultar la API para personas.** En `/cursos/:id` y `/lp/:slug` solo esperan bots y vistas previas (`CRAWLER_UA`). Si no, se demora el LCP de la landing paga.
+- **El texto de los tags tiene que ser idéntico en `<SEO>` y en el edge**, atributo por atributo. React 19 (con Helmet v3) solo reutiliza un tag del head si coincide por completo; si no, queda duplicado. `data-rh` no sirve con React 19.
+  - Títulos y descripciones: `src/services/seo/text.ts`.
+  - Copia de landings: `src/services/seo/landing.ts`.
+  - Páginas fijas: `PAGE_COPY` en `src/services/seo/pages.ts`.
+- **No editar el título o la descripción de una página fija en el JSX:** se cambian en `PAGE_COPY`.
+- **`index.html` debe conservar `<title>Modista App</title>`:** `injectMeta` lo reemplaza, y sin él no inserta nada.
+- **Usar `html.replace(..., () => tags)` con función:** un `$` del CMS rompe el HTML si se pasa un string.
+- **La lógica y los tests van en `src/services/seo/`**, no en `functions/`: un `*.test.ts` dentro de `functions/` rompe el deploy.
+
+## Verificar después de un cambio
+- `npx vitest run src/services/seo`.
+- En producción, el [Sharing Debugger de Meta](https://developers.facebook.com/tools/debug/) con una landing y un curso. También refresca la vista previa que Meta tenía guardada.
+- `curl -A "WhatsApp/2" https://modista-app.com/cursos/<uuid> | grep og:` debe mostrar los datos del curso.
+- `curl https://modista-app.com/sitemap.xml` debe listar los cursos.
+
+## Pendiente
+- Enviar el sitemap en Google Search Console.
+- Rutas inexistentes siguen respondiendo 200 (soft 404 de la SPA).

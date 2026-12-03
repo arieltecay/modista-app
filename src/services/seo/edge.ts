@@ -97,7 +97,9 @@ const resolveMeta = async (
   if (!isCrawler(request.userAgent)) return null;
   if (!isKnownRoute(path)) return NOT_FOUND;
 
-  const [, section, key, ...rest] = path.split('/');
+  const [, rawSection = '', key, ...rest] = path.split('/');
+  // React Router matches case-insensitively: `/LP/slug` is the same landing for people.
+  const section = rawSection.toLowerCase();
   const id = key && !rest.length ? safeDecode(key) : null;
   if (!id) return null;
 

@@ -99,6 +99,16 @@ describe('renderPage for removed landings and unknown routes', () => {
     expect(fetchApi).not.toHaveBeenCalled();
   });
 
+  it('treats /LP and /Cursos like their lowercase routes, as React Router does', async () => {
+    const landing = vi
+      .fn()
+      .mockResolvedValue(json404({ success: false, message: 'Landing Page no encontrada o inactiva' }));
+    expect((await renderPage({ ...BOT, pathname: '/LP/gone' }, html(), landing, API)).status).toBe(404);
+    const courses = vi.fn().mockResolvedValue(json([COURSE]));
+    const response = await renderPage({ ...BOT, pathname: '/Cursos/c-1' }, html(), courses, API);
+    expect(await response.text()).toContain('<title>Batas para todos | Modista App</title>');
+  });
+
   it('answers 404 when the landing exists but its course does not', async () => {
     const fetchApi = vi.fn().mockResolvedValue(json404({ success: false, message: 'Curso no encontrado' }));
     expect((await renderPage({ ...BOT, pathname: '/lp/paused' }, html(), fetchApi, API)).status).toBe(404);

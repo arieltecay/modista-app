@@ -1,19 +1,13 @@
 import type { AutoplayState } from './types';
 
-/** Cada cuánto avanza el carrusel. */
+/** Cada cuánto avanza el carrusel (la primera vez, contado desde que llegan las slides). */
 export const AUTOPLAY_DELAY_MS = 6000;
 
 /**
- * El autoplay espera la primera interacción: hasta entonces el navegador sigue
- * eligiendo el LCP, y una slide nueva en pantalla podría reemplazar al hero.
+ * No espera una interacción: todas las slides usan la caja del hero, y el LCP
+ * solo cambia si aparece un elemento más grande (lo controla el test de tamaño).
  */
-export const canAutoplay = ({ slideCount, armed, paused, reducedMotion, hidden }: AutoplayState): boolean =>
-  slideCount > 1 && armed && !paused && !reducedMotion && !hidden;
-
-/**
- * Eventos que cuentan como interacción. `scroll` no: también lo disparan
- * `ScrollToTop` y la restauración del navegador sin que nadie toque la página.
- */
-export const FIRST_INTERACTION_EVENTS = ['wheel', 'touchmove', 'pointerdown', 'keydown'] as const;
+export const canAutoplay = ({ slideCount, paused, reducedMotion, hidden }: AutoplayState): boolean =>
+  slideCount > 1 && !paused && !reducedMotion && !hidden;
 
 export const nextSlideIndex = (current: number, total: number): number => (current + 1) % total;

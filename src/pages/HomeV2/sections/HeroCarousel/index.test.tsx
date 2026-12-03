@@ -63,6 +63,15 @@ describe('RemoteSlide', () => {
     expect(render(<RemoteSlide slide={SLIDE} index={1} total={3} isNext={false} isCurrent />)).not.toContain('inert');
   });
 
+  // El LCP solo cambia si aparece un elemento MÁS GRANDE: con la misma caja, rotar no lo afecta.
+  it('shows its photo exactly as big as the hero photo, so rotating never changes the LCP', () => {
+    const hero = render(<HeroCarousel />);
+    const slide = render(<RemoteSlide slide={SLIDE} index={1} total={2} isNext={false} isCurrent />);
+    const imgBox = (html: string) => html.match(/<img[^>]*>/)?.[0].match(/width="\d+"|height="\d+"|class="[^"]*"/g);
+
+    expect(imgBox(slide)).toEqual(imgBox(hero));
+  });
+
   it('asks for the image early when it is the next slide', () => {
     expect(render(<RemoteSlide slide={SLIDE} index={1} total={3} isNext isCurrent={false} />)).toContain('loading="eager"');
   });

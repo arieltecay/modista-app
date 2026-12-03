@@ -4,7 +4,7 @@
  * apareciera en pantalla, podría convertirse en el LCP.
  */
 export const SLIDE_GRID =
-  'relative max-w-6xl mx-auto px-5 pt-14 pb-12 sm:pt-20 sm:pb-16 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center';
+  'relative max-w-6xl mx-auto px-5 pt-6 pb-12 sm:pt-20 sm:pb-16 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center';
 
 export const SLIDE_TEXT_COLUMN = 'text-center lg:text-left';
 

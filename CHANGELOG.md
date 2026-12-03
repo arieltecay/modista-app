@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Vuelve el carrusel de la home sin demorar la carga: el hero se ve primero y las novedades del admin se suman después; la home espera con un skeleton en vez de un fondo vacío. (feat/home-hero-carousel)
 - Las landings borradas o inactivas y las rutas que no existen responden 404 a Google (Search Console).
 - Los cursos inactivos o borrados responden 404 a Google en vez de un soft 404 (Search Console, 2026-12-03).
 - Documenta que las utilidades nuevas van en su carpeta dentro de `src/utils` (`AGENTS.md`).

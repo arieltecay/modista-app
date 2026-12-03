@@ -3,7 +3,7 @@ import { PAGE_COPY } from '../../services/seo/pages';
 import SEO from '../../components/SEO';
 import FaqSection from '../../components/FaqSection';
 import V2Layout from '../../components/V2Layout';
-import HeroSection from './sections/HeroSection';
+import HeroCarousel from './sections/HeroCarousel';
 import CoursesSection from './sections/CoursesSection';
 import MethodSection from './sections/MethodSection';
 import TestimonialsSection from './sections/TestimonialsSection';
@@ -20,7 +20,7 @@ const HomeV2: React.FC = () => {
     <V2Layout>
       <SEO {...PAGE_COPY['/']} />
 
-      <HeroSection />
+      <HeroCarousel />
 
       <CoursesSection />
 

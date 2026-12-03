@@ -50,6 +50,22 @@ describe('renderPage', () => {
   });
 });
 
+describe('renderPage for inactive courses', () => {
+  it('answers 404 to crawlers when the course is not in the public list (Search Console soft 404)', async () => {
+    const fetchApi = vi.fn().mockResolvedValue(json([COURSE]));
+    const response = await renderPage({ ...BOT, pathname: '/cursos/gone' }, html(), fetchApi, API);
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe(INDEX_HTML);
+  });
+
+  it('keeps 200 when the list is empty or the API fails: an outage must not deindex every course', async () => {
+    const empty = vi.fn().mockResolvedValue(json([]));
+    expect((await renderPage({ ...BOT, pathname: '/cursos/gone' }, html(), empty, API)).status).toBe(200);
+    const failing = vi.fn().mockRejectedValue(new Error('down'));
+    expect((await renderPage({ ...BOT, pathname: '/cursos/gone' }, html(), failing, API)).status).toBe(200);
+  });
+});
+
 describe('renderPage edge cases', () => {
   it('does not make people wait for the API on course and landing pages', async () => {
     const fetchApi = vi.fn();

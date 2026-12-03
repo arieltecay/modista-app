@@ -60,7 +60,14 @@ const getCourses = async (fetchApi: ApiFetch, apiUrl: string): Promise<SeoCourse
   return Array.isArray(courses) ? courses.map(toSeoCourse) : [];
 };
 
-const resolveMeta = async (request: PageRequest, fetchApi: ApiFetch, apiUrl: string): Promise<PageMeta | null> => {
+/** The course is not in a non-empty public list: inactive or deleted. */
+const NOT_FOUND = 'not-found';
+
+const resolveMeta = async (
+  request: PageRequest,
+  fetchApi: ApiFetch,
+  apiUrl: string,
+): Promise<PageMeta | typeof NOT_FOUND | null> => {
   const path = normalizePath(request.pathname);
   const staticMeta = getStaticPageMeta(path);
   if (staticMeta) return staticMeta;
@@ -71,8 +78,11 @@ const resolveMeta = async (request: PageRequest, fetchApi: ApiFetch, apiUrl: str
   if (!id) return null;
 
   if (section === 'cursos') {
-    const course = (await getCourses(fetchApi, apiUrl)).find((item) => item.id === id);
-    return course ? buildCourseMeta(course) : null;
+    const courses = await getCourses(fetchApi, apiUrl);
+    const course = courses.find((item) => item.id === id);
+    if (course) return buildCourseMeta(course);
+    // An empty list may be an API outage: answering 404 then would deindex every course.
+    return courses.length ? NOT_FOUND : null;
   }
   if (section === 'lp') {
     const full = await getJson<LandingFull>(fetchApi, `${apiUrl}/landings/slug/${encodeURIComponent(id)}/full`);
@@ -94,6 +104,8 @@ export const renderPage = async (
   // for every route, so it must stay generic or the home tags linger on other pages.
   if (request.fetchDest && request.fetchDest !== 'document') return page;
   const meta = await resolveMeta(request, fetchApi, apiUrl);
+  // Same SPA shell, so people still see the not-found view; Google stops reporting a soft 404.
+  if (meta === NOT_FOUND) return new Response(page.body, { status: 404, headers: page.headers });
   if (!meta) return page;
 
   const headers = new Headers(page.headers);

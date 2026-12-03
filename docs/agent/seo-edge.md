@@ -13,6 +13,7 @@ La app es una SPA: Google tarda en renderizarla y WhatsApp, Facebook e Instagram
   - Páginas fijas: `PAGE_COPY` en `src/services/seo/pages.ts`.
 - **No editar el título o la descripción de una página fija en el JSX:** se cambian en `PAGE_COPY`.
 - **`index.html` debe conservar `<title>Modista App</title>`:** `injectMeta` lo reemplaza, y sin él no inserta nada.
+- **Curso que no está en la lista pública → 404 solo para bots**, con el mismo HTML. Si la lista llega vacía (API caída) se responde 200: un 404 ahí desindexaría todos los cursos.
 - **Usar `html.replace(..., () => tags)` con función:** un `$` del CMS rompe el HTML si se pasa un string.
 - **No inyectar si `Sec-Fetch-Dest` no es `document`.** El SW precachea `/index.html`, Cloudflare lo redirige a `/` y esa copia es el shell de todas las rutas: con tags de la home, quedaban duplicados en cada página servida por el SW (visto en producción el 2026-11-29).
 - **La lógica y los tests van en `src/services/seo/`**, no en `functions/`: un `*.test.ts` dentro de `functions/` rompe el deploy.
@@ -30,5 +31,5 @@ La app es una SPA: Google tarda en renderizarla y WhatsApp, Facebook e Instagram
 - Los `Disallow: /` de más en `robots.txt` los agrega el robots.txt gestionado de Cloudflare: bloquean solo crawlers de entrenamiento de IA, no a Google.
 
 ## Pendiente
-- Rutas inexistentes siguen respondiendo 200 (soft 404 de la SPA): Search Console puede marcarlas como "soft 404".
+- Rutas inexistentes (fuera de `/cursos/:id`) y landings `/lp/:slug` borradas siguen respondiendo 200: posible soft 404 en Search Console.
 - Hay dos `<title>` en el navegador (el del HTML y el que agrega React 19); ya pasaba antes de este cambio y Google usa el correcto.

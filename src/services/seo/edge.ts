@@ -1,4 +1,5 @@
 import { buildCourseMeta, buildLandingMeta, getStaticPageMeta, injectMeta, normalizePath } from './meta';
+import { isKnownRoute } from './routes';
 import { buildSitemap } from './sitemap';
 import type { ApiFetch, PageMeta, PageRequest, SeoCourse, SeoLanding } from './types';
 
@@ -35,7 +36,20 @@ interface ApiCourse {
 }
 
 interface LandingFull {
+  message?: string;
   data?: { landing?: SeoLanding; course?: ApiCourse };
+}
+
+/**
+ * Messages of `GET /landings/slug/:slug/full` (api/controllers/landing/index.ts). The API's catch-all also answers
+ * 404 with `success: false`, so only these count as "does not exist"; if they change, bots get 200 (safe side).
+ */
+const LANDING_NOT_FOUND_MESSAGES = ['Landing Page no encontrada o inactiva', 'Curso no encontrado'];
+
+/** Status 0 means the request failed (timeout, network). */
+interface ApiAnswer<T> {
+  status: number;
+  body: T | null;
 }
 
 const toSeoCourse = (course: ApiCourse): SeoCourse => ({
@@ -44,14 +58,20 @@ const toSeoCourse = (course: ApiCourse): SeoCourse => ({
 });
 
 /** Short timeout and edge cache: a slow API must never delay the page. */
-const getJson = async <T>(fetchApi: ApiFetch, url: string): Promise<T | null> => {
+const requestJson = async <T>(fetchApi: ApiFetch, url: string): Promise<ApiAnswer<T>> => {
   try {
     const init = { signal: AbortSignal.timeout(API_TIMEOUT_MS), cf: { cacheTtl: 300, cacheEverything: true } };
     const response = await fetchApi(url, init);
-    return response.ok ? ((await response.json()) as T) : null;
+    const body = (await response.json().catch(() => null)) as T | null;
+    return { status: response.status, body };
   } catch {
-    return null;
+    return { status: 0, body: null };
   }
+};
+
+const getJson = async <T>(fetchApi: ApiFetch, url: string): Promise<T | null> => {
+  const { status, body } = await requestJson<T>(fetchApi, url);
+  return status >= 200 && status < 300 ? body : null;
 };
 
 /** Public course list. Never `/courses/:id`: that endpoint sends CAPI events. */
@@ -60,7 +80,10 @@ const getCourses = async (fetchApi: ApiFetch, apiUrl: string): Promise<SeoCourse
   return Array.isArray(courses) ? courses.map(toSeoCourse) : [];
 };
 
-/** The course is not in a non-empty public list: inactive or deleted. */
+/**
+ * The page does not exist for crawlers: an unknown route, a course missing from a non-empty public list,
+ * or a landing the API itself answers 404 for. Outages never count: they would deindex the whole site.
+ */
 const NOT_FOUND = 'not-found';
 
 const resolveMeta = async (
@@ -72,6 +95,7 @@ const resolveMeta = async (
   const staticMeta = getStaticPageMeta(path);
   if (staticMeta) return staticMeta;
   if (!isCrawler(request.userAgent)) return null;
+  if (!isKnownRoute(path)) return NOT_FOUND;
 
   const [, section, key, ...rest] = path.split('/');
   const id = key && !rest.length ? safeDecode(key) : null;
@@ -85,8 +109,10 @@ const resolveMeta = async (
     return courses.length ? NOT_FOUND : null;
   }
   if (section === 'lp') {
-    const full = await getJson<LandingFull>(fetchApi, `${apiUrl}/landings/slug/${encodeURIComponent(id)}/full`);
-    const { landing, course } = full?.data ?? {};
+    const full = await requestJson<LandingFull>(fetchApi, `${apiUrl}/landings/slug/${encodeURIComponent(id)}/full`);
+    // Only the controller's own 404 counts: a routing 404 (bad deploy, wrong SEO_API_URL) must not deindex every landing.
+    if (full.status === 404 && LANDING_NOT_FOUND_MESSAGES.includes(full.body?.message ?? '')) return NOT_FOUND;
+    const { landing, course } = (full.status === 200 && full.body?.data) || {};
     return landing && course ? buildLandingMeta(id, landing, toSeoCourse(course)) : null;
   }
   return null;

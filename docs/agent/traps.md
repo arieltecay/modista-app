@@ -33,3 +33,4 @@
 - El SW precachea `/index.html` y Cloudflare lo redirige a `/`: el edge no inyecta cuando `Sec-Fetch-Dest` no es `document`, para que el shell del SW quede genérico. Evidencia: `src/services/seo/edge.ts`.
 - Solo bots y vistas previas esperan a la API en `/cursos/:id` y `/lp/:slug` (timeout 1,5 s); a las personas se les sirve el HTML al instante para no demorar el LCP de la landing paga. Evidencia: `src/services/seo/edge.ts`.
 - Un curso inactivo respondía 200 con el shell genérico y Search Console lo marcaba como soft 404. El edge responde 404 a bots si el curso no está en una lista pública no vacía; con lista vacía (API caída) responde 200 para no desindexar todo. Evidencia: `src/services/seo/edge.ts`.
+- Una ruta de `App.tsx` que falte en `KNOWN_ROUTES` responde 404 a Google aunque la página funcione para las personas. Evidencia: `src/services/seo/routes.ts` y su test.

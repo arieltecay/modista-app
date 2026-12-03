@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Las landings borradas o inactivas y las rutas que no existen responden 404 a Google (Search Console).
 - Los cursos inactivos o borrados responden 404 a Google en vez de un soft 404 (Search Console, 2026-12-03).
 - Documenta que las utilidades nuevas van en su carpeta dentro de `src/utils` (`AGENTS.md`).
 - Las páginas del sitio comparten una sola espera de carga con el fondo crema (token `atelier-canvas`); cubierto por `src/App.test.tsx`.

@@ -66,6 +66,50 @@ describe('renderPage for inactive courses', () => {
   });
 });
 
+describe('renderPage for removed landings and unknown routes', () => {
+  const json404 = (body: unknown) =>
+    new Response(JSON.stringify(body), { status: 404, headers: { 'content-type': 'application/json' } });
+  const apiNotFound = () => json404({ success: false, message: 'Landing Page no encontrada o inactiva' });
+
+  it('answers 404 to crawlers when the API says the landing does not exist or is inactive', async () => {
+    const fetchApi = vi.fn().mockResolvedValue(apiNotFound());
+    const response = await renderPage({ ...BOT, pathname: '/lp/gone' }, html(), fetchApi, API);
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe(INDEX_HTML);
+  });
+
+  it('keeps 200 for a landing when the API fails or a 404 is not its own JSON answer', async () => {
+    const failing = vi.fn().mockRejectedValue(new Error('down'));
+    expect((await renderPage({ ...BOT, pathname: '/lp/gone' }, html(), failing, API)).status).toBe(200);
+    const routing404 = vi.fn().mockResolvedValue(new Response('Cannot GET', { status: 404 }));
+    expect((await renderPage({ ...BOT, pathname: '/lp/gone' }, html(), routing404, API)).status).toBe(200);
+    // The API's catch-all for unknown paths also answers 404 with `success: false` (api/server.js).
+    const catchAll = vi
+      .fn()
+      .mockResolvedValue(
+        json404({ success: false, message: 'La ruta /api/landingz/slug/gone/full no existe en este servidor.' }),
+      );
+    expect((await renderPage({ ...BOT, pathname: '/lp/gone' }, html(), catchAll, API)).status).toBe(200);
+  });
+
+  it('answers 404 to crawlers on routes the app does not have, without calling the API', async () => {
+    const fetchApi = vi.fn();
+    const response = await renderPage({ ...BOT, pathname: '/blog/old-post' }, html(), fetchApi, API);
+    expect(response.status).toBe(404);
+    expect(fetchApi).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 when the landing exists but its course does not', async () => {
+    const fetchApi = vi.fn().mockResolvedValue(json404({ success: false, message: 'Curso no encontrado' }));
+    expect((await renderPage({ ...BOT, pathname: '/lp/paused' }, html(), fetchApi, API)).status).toBe(404);
+  });
+
+  it('keeps 200 for people on unknown routes: the SPA shows its own not-found page', async () => {
+    const response = await renderPage({ ...HUMAN, pathname: '/blog/old-post' }, html(), vi.fn(), API);
+    expect(response.status).toBe(200);
+  });
+});
+
 describe('renderPage edge cases', () => {
   it('does not make people wait for the API on course and landing pages', async () => {
     const fetchApi = vi.fn();

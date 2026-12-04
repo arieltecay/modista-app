@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const api = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('../config/publicClient', () => ({ publicClient: api }));
 
-import { ACTIVE_SLIDES_TIMEOUT_MS, getActiveSlides } from './carouselService';
+import { ACTIVE_SLIDES_TIMEOUT_MS, MAX_SLIDES, getActiveSlides } from './carouselService';
 
 const IMAGE = 'https://res.cloudinary.com/demo/image/upload/v1/camisas.jpg';
 
@@ -40,6 +40,32 @@ describe('getActiveSlides', () => {
     ]);
 
     expect(await getActiveSlides()).toEqual([]);
+  });
+
+  it('keeps internal paths and http(s) URLs, and drops links that would go somewhere unexpected', async () => {
+    const withLink = (link: string, id: string) => ({ _id: id, title: 'Slide', imageUrl: IMAGE, link });
+    api.get.mockResolvedValue([
+      withLink('/cursos/abc', 'ok-internal'),
+      withLink('https://wa.me/5493810000000', 'ok-external'),
+      withLink('/\\example.com', 'backslash'),
+      withLink('//example.com', 'protocol-relative'),
+      withLink('cursos/abc', 'relative'),
+      withLink('www.instagram.com/modista', 'no-scheme'),
+      withLink('data:text/html,hola', 'data'),
+      withLink('mailto:hola@example.com', 'mailto'),
+    ]);
+
+    expect((await getActiveSlides()).map((slide) => slide.id)).toEqual(['ok-internal', 'ok-external']);
+  });
+
+  it(`shows at most ${MAX_SLIDES} slides from the API, in the order it sent them`, async () => {
+    api.get.mockResolvedValue(
+      Array.from({ length: MAX_SLIDES + 4 }, (_, i) => ({ _id: `s${i}`, title: 'Slide', imageUrl: IMAGE, link: '/cursos' })),
+    );
+
+    const slides = await getActiveSlides();
+    expect(slides).toHaveLength(MAX_SLIDES);
+    expect(slides[0].id).toBe('s0');
   });
 
   it('returns no slides when the API fails or answers something else', async () => {

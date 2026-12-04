@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AUTOPLAY_DELAY_MS, canAutoplay, nextSlideIndex } from '../autoplay';
+import { slideIndexFromScroll } from '../slideIndex';
 import type { CarouselTrack } from './types';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
@@ -9,7 +10,8 @@ const prefersReducedMotion = (): boolean =>
   typeof window !== 'undefined' && window.matchMedia?.(REDUCED_MOTION).matches === true;
 
 const useDocumentHidden = (): boolean => {
-  const [hidden, setHidden] = useState(false);
+  // Una pestaña abierta en segundo plano arranca oculta: sin esto, el carrusel avanzaba antes de verse.
+  const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
   useEffect(() => {
     const update = () => setHidden(document.hidden);
     document.addEventListener('visibilitychange', update);
@@ -34,7 +36,7 @@ export const useCarouselTrack = (slideCount: number): CarouselTrack => {
 
   const onScroll = useCallback(() => {
     const track = trackRef.current;
-    if (track && track.clientWidth > 0) setCurrent(Math.round(track.scrollLeft / track.clientWidth));
+    if (track) setCurrent((current) => slideIndexFromScroll(track.scrollLeft, track.clientWidth, current));
   }, []);
 
   const reducedMotion = prefersReducedMotion();

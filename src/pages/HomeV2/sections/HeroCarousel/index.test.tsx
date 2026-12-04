@@ -37,6 +37,7 @@ describe('HeroCarousel', () => {
     expect(html).not.toContain('animate-spin');
     expect(html).not.toContain('Cargando');
     expect(html).not.toContain('Pausar');
+    expect(html).not.toContain('Ir a la novedad');
   });
 
   it('preloads the hero image from index.html with the exact URL the img asks for', () => {

@@ -14,6 +14,8 @@ const DEFAULT_BUTTON_TEXT = 'Ver más';
  * o URL `http(s)`. Cualquier otro link del admin descarta la slide.
  */
 const isSafeLink = (link: string): boolean => {
+  // El parser de URL borra tabs y saltos de línea: "/\t/host" terminaría en otro dominio.
+  if ([...link].some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) return false;
   if (link.startsWith('/')) return !link.startsWith('//') && !link.includes('\\');
   try {
     return ['http:', 'https:'].includes(new URL(link).protocol);

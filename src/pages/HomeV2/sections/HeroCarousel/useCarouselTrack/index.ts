@@ -20,6 +20,15 @@ const useDocumentHidden = (): boolean => {
   return hidden;
 };
 
+/** Safari < 15.4 no conoce `:focus-visible` (lanza): ahí cualquier foco pausa. */
+const isKeyboardFocus = (target: Element): boolean => {
+  try {
+    return target.matches(':focus-visible');
+  } catch {
+    return true;
+  }
+};
+
 /** Estado de la pista con scroll-snap: slide actual, navegación y autoplay. */
 export const useCarouselTrack = (slideCount: number): CarouselTrack => {
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -58,7 +67,7 @@ export const useCarouselTrack = (slideCount: number): CarouselTrack => {
     onScroll,
     pauseHandlers: {
       // Solo el foco de teclado pausa: un clic en un punto o en «Reanudar» también enfoca el botón.
-      onFocus: (event: React.FocusEvent<HTMLElement>) => setFocused(event.target.matches(':focus-visible')),
+      onFocus: (event: React.FocusEvent<HTMLElement>) => setFocused(isKeyboardFocus(event.target)),
       onBlur: (event: React.FocusEvent<HTMLElement>) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       },

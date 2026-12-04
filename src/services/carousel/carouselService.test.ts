@@ -53,6 +53,8 @@ describe('getActiveSlides', () => {
       withLink('www.instagram.com/modista', 'no-scheme'),
       withLink('data:text/html,hola', 'data'),
       withLink('mailto:hola@example.com', 'mailto'),
+      withLink('/\t/example.com', 'tab'),
+      withLink('/\n/example.com', 'newline'),
     ]);
 
     expect((await getActiveSlides()).map((slide) => slide.id)).toEqual(['ok-internal', 'ok-external']);

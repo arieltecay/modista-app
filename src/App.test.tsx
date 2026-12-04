@@ -13,7 +13,15 @@ const renderAt = (path: string) =>
   );
 
 describe('App routes', () => {
-  it.each(['/', '/cursos', '/cursos/abc', '/tarifario', '/sobre-mi', '/privacidad', '/terminos'])(
+  it('shows the home skeleton (hero shape, no spinner) while / loads', () => {
+    const html = renderAt('/');
+
+    expect(html).toContain('data-home-skeleton');
+    expect(html).not.toContain('animate-spin');
+    expect(html).not.toContain('Cargando experiencia');
+  });
+
+  it.each(['/cursos', '/cursos/abc', '/tarifario', '/sobre-mi', '/privacidad', '/terminos'])(
     'shows the canvas fallback while %s loads',
     (path) => {
       const html = renderAt(path);

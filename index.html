@@ -8,6 +8,15 @@
   <link rel="preconnect" href="https://res.cloudinary.com" />
   <link rel="dns-prefetch" href="https://res.cloudinary.com" />
   <script>
+    // La foto del hero de la home es su LCP: se pide antes de que React monte (misma URL que HOME_HERO_IMAGE_URL).
+    if (window.location.pathname === '/') {
+      const homePreload = document.createElement('link');
+      homePreload.rel = 'preload';
+      homePreload.as = 'image';
+      homePreload.setAttribute('fetchpriority', 'high');
+      homePreload.href = 'https://res.cloudinary.com/ddfee9hht/image/upload/f_auto,q_auto,w_640,h_800,c_fill,g_auto/v1775245847/modista_app/HomeMica.jpg';
+      document.head.appendChild(homePreload);
+    }
     // La campaña paga necesita descubrir el LCP antes de que React y el API resuelvan la landing.
     if (window.location.pathname.replace(/\/$/, '') === '/lp/curso-online-de-camisas') {
       const preload = document.createElement('link');

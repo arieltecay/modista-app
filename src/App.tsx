@@ -11,6 +11,7 @@ import PrivacyConsentBanner from './components/PrivacyConsentBanner';
 import { useMarketingConsent } from './hooks/use-marketing-consent';
 import { startAcquisitionTracking, trackAcquisitionEvent } from './utils/acquisition';
 import LandingSkeleton from './pages/LandingV2/components/LandingSkeleton';
+import HomeSkeleton from './pages/HomeV2/HomeSkeleton';
 
 // Landing v2 "Atelier Digital"
 const LandingPageV2 = lazy(() => import('./pages/LandingV2'));
@@ -72,7 +73,7 @@ function App() {
                   comparten un fallback con el fondo crema del sitio.
                   ============================================================ */}
               <Route element={<Suspense fallback={<div className="min-h-screen bg-atelier-canvas" />}><Outlet /></Suspense>}>
-                <Route index element={<HomeV2 />} />
+                <Route index element={<Suspense fallback={<HomeSkeleton />}><HomeV2 /></Suspense>} />
                 <Route path="cursos" element={<CoursesV2 />} />
                 <Route path="cursos/:id" element={<CourseDetailV2 />} />
                 <Route path="tarifario" element={<TariffV2 />} />

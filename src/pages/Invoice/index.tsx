@@ -1,24 +1,9 @@
 import { useEffect } from 'react';
 import InvoiceSheet from './InvoiceSheet';
 import { useInvoice } from './useInvoice';
+import { hidePageFromCrawlersAndReferrers } from '../../utils/privateDocumentMeta';
 
 const PRINT_STYLE = '@page { size: A4; margin: 10mm; } @media print { body { background: #fff; } }';
-
-/** Sin buscadores ni referrer: la URL de la factura es un secreto. */
-const hidePageFromCrawlersAndReferrers = (): void => {
-  for (const [name, content] of [
-    ['robots', 'noindex, nofollow'],
-    ['referrer', 'no-referrer'],
-  ]) {
-    let meta = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.name = name;
-      document.head.appendChild(meta);
-    }
-    meta.content = content;
-  }
-};
 
 const Message = ({ title, text, action }: { title: string; text: string; action?: { label: string; onClick: () => void } }) => (
   <div role="alert" className="mx-auto mt-24 max-w-md rounded-lg bg-white p-8 text-center shadow">

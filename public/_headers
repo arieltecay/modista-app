@@ -17,3 +17,4 @@
 # estos sí pueden cachearse agresivamente por 1 año.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+

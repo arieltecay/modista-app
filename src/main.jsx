@@ -12,10 +12,11 @@ import {
   hasMarketingConsent,
   initializePrivacyConsent,
 } from './utils/privacy-consent';
-import { isPrivateDocumentPath } from './utils/privateRoutes';
+import { privateDocumentKind } from './utils/privateRoutes';
 
-// La URL de la factura lleva un token secreto: esa página se monta sin App ni trackers (ver privateRoutes.ts).
-const isPrivateDocument = isPrivateDocumentPath(window.location.pathname);
+// La factura y el link de reseña llevan un token secreto: se montan sin App ni trackers (ver privateRoutes.ts).
+const privateKind = privateDocumentKind(window.location.pathname);
+const isPrivateDocument = privateKind !== null;
 
 // Bloquea los trackers opcionales y limpia identificadores previos hasta obtener consentimiento.
 initializePrivacyConsent();
@@ -116,10 +117,11 @@ if (!isPrivateDocument) {
 const root = createRoot(document.getElementById('root'));
 
 if (isPrivateDocument) {
-  import('./pages/Invoice').then(({ default: InvoicePage }) => {
+  const loadPage = privateKind === 'review' ? import('./pages/Review') : import('./pages/Invoice');
+  loadPage.then(({ default: PrivatePage }) => {
     root.render(
       <StrictMode>
-        <InvoicePage />
+        <PrivatePage />
       </StrictMode>,
     );
   });

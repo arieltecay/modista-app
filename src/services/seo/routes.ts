@@ -1,7 +1,7 @@
 import { normalizePath } from './meta';
 
 /**
- * Routes of `App.tsx` (plus the invoice page mounted in `main.jsx`). Anything else answers 404 to crawlers.
+ * Routes of `App.tsx` (plus the invoice and review pages mounted in `main.jsx`). Anything else answers 404 to crawlers.
  * `routes.test.ts` fails if App.tsx gains a route missing here.
  */
 export const KNOWN_ROUTES = [
@@ -17,6 +17,8 @@ export const KNOWN_ROUTES = [
   '/payment/failure',
   '/payment/pending',
   '/factura/:token',
+  '/resena/:token',
+  '/resena/:token/baja',
 ];
 
 /** Case-insensitive like React Router: `/Cursos/abc` renders the course for people, so crawlers get it too. */

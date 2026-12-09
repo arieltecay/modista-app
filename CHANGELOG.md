@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Reseñas de cursos: página `/resena/<token>` (estrellas, comentario y avatar) y baja `/resena/<token>/baja` desde el mail; cada curso muestra sus reseñas aprobadas y el promedio en el JSON-LD. (feat/course-reviews-app)
 - Quien se inscribe desde TikTok, Instagram o Facebook ya no queda bloqueada por el campo anti-bots: su nombre (`alt_ref`) no se autocompleta. (fix/honeypot-autofill)
 - Vuelve el carrusel de la home sin demorar la carga: el hero se ve primero y las novedades del admin se suman después; la home espera con un skeleton en vez de un fondo vacío. (feat/home-hero-carousel)
 - Las landings borradas o inactivas y las rutas que no existen responden 404 a Google (Search Console).

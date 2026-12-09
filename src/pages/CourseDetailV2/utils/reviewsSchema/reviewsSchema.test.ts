@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildAggregateRating } from './reviewsSchema';
+import { buildAggregateRating } from './index';
 
 describe('buildAggregateRating', () => {
   it('describes the approved reviews for Google', () => {

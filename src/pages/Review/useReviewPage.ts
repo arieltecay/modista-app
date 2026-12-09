@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getReviewInvitation, submitReview } from '../../services/reviews';
-import type { ReviewFormInput } from './components/ReviewForm/types';
-import type { ReviewPageState } from './types';
+import type { ReviewPageState, ReviewSubmission } from './types';
 import { invitationState, submitOutcome } from './utils';
 
 const SEND_FAILED = 'No pudimos enviar tu reseña. Probá de nuevo en unos minutos.';
@@ -23,7 +22,7 @@ export const useReviewPage = (token: string) => {
   }, [token, attempt]);
 
   const submit = useCallback(
-    async (input: ReviewFormInput): Promise<string | null> => {
+    async (input: ReviewSubmission): Promise<string | null> => {
       if (state.status !== 'form') return null;
       try {
         const outcome = submitOutcome(await submitReview(token, input), state.invitation);

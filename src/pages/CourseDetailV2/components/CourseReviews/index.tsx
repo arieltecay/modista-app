@@ -25,7 +25,7 @@ export const CourseReviews = ({ reviews, onLoadMore, loadingMore = false }: Cour
           <ReviewItem key={review.id} review={review} />
         ))}
       </ul>
-      {onLoadMore && reviews.items.length < reviews.total && (
+      {onLoadMore && reviews.hasMore && (
         <button
           type="button"
           onClick={onLoadMore}

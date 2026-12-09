@@ -6,6 +6,7 @@ import type { CourseReviewsProps } from './types';
 const reviews: CourseReviewsProps['reviews'] = {
   summary: { average: 4.5, count: 2 },
   total: 2,
+  hasMore: false,
   items: [
     { id: 'r1', rating: 5, comment: 'Excelente, <b>aprendí</b> mucho', displayName: 'Ana P.', avatarId: 'avatar-03', adminReply: '¡Gracias Ana!', createdAt: '2026-11-20T12:00:00Z' },
     { id: 'r2', rating: 4, comment: 'Muy claro todo', displayName: 'Luz M.', avatarId: 'nope', adminReply: null, createdAt: '2026-10-02T12:00:00Z' },
@@ -44,7 +45,7 @@ describe('CourseReviews', () => {
   });
 
   it('offers to load more while there are more than shown', () => {
-    expect(renderToStaticMarkup(<CourseReviews reviews={{ ...reviews, total: 15 }} onLoadMore={() => {}} />)).toContain('Ver más reseñas');
+    expect(renderToStaticMarkup(<CourseReviews reviews={{ ...reviews, total: 15, hasMore: true }} onLoadMore={() => {}} />)).toContain('Ver más reseñas');
     expect(html).not.toContain('Ver más reseñas');
   });
 });

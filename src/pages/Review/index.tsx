@@ -5,14 +5,15 @@ import { ReviewView } from './components/ReviewView';
 import { UnsubscribeView } from './components/UnsubscribeView';
 import { useReviewPage } from './useReviewPage';
 import { useUnsubscribe } from './useUnsubscribe';
+import type { FlowProps } from './types';
 import { parseReviewPath, ratingFromQuery } from './utils';
 
-const ReviewFlow = ({ token }: { token: string }) => {
+const ReviewFlow = ({ token }: FlowProps) => {
   const { state, submit, reload } = useReviewPage(token);
   return <ReviewView state={state} initialRating={ratingFromQuery(window.location.search)} onSubmit={submit} onRetry={reload} />;
 };
 
-const UnsubscribeFlow = ({ token }: { token: string }) => {
+const UnsubscribeFlow = ({ token }: FlowProps) => {
   const { state, confirm } = useUnsubscribe(token);
   return <UnsubscribeView state={state} onConfirm={confirm} />;
 };

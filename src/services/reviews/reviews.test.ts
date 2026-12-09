@@ -80,3 +80,16 @@ describe('unsubscribeFromReviews', () => {
     expect(await unsubscribeFromReviews(TOKEN)).toBe(false);
   });
 });
+
+describe('getCourseReviews', () => {
+  it('asks the public list of one course, 10 at a time', async () => {
+    const { publicClient } = await import('../config/publicClient');
+    const get = vi.spyOn(publicClient, 'get').mockResolvedValue({ summary: { average: null, count: 0 }, items: [], total: 0 });
+    const { getCourseReviews } = await import('./index');
+
+    await getCourseReviews('course-uuid', 2);
+
+    expect(get).toHaveBeenCalledWith('/reviews', { params: { courseId: 'course-uuid', page: 2, limit: 10 } });
+    get.mockRestore();
+  });
+});

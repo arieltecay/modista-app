@@ -10,6 +10,12 @@ describe('parseReviewPath', () => {
     expect(parseReviewPath(`/resena/${TOKEN}/baja`)).toEqual({ token: TOKEN, mode: 'unsubscribe' });
   });
 
+  it('accepts the casing a mail client may change, but not extra segments', () => {
+    expect(parseReviewPath(`/Resena/${TOKEN}/BAJA`)).toEqual({ token: TOKEN, mode: 'unsubscribe' });
+    expect(parseReviewPath(`/resena/${TOKEN}//`)).toEqual({ token: TOKEN, mode: 'review' });
+    expect(parseReviewPath(`/resena/${TOKEN}/baja/x`).token).toBe('');
+  });
+
   it('gives an empty token for anything else, so the page shows "link not valid"', () => {
     expect(parseReviewPath('/resena')).toEqual({ token: '', mode: 'review' });
   });

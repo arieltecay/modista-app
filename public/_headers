@@ -17,3 +17,11 @@
 # estos sí pueden cachearse agresivamente por 1 año.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Links con token secreto (factura y reseña): sin buscadores y sin Referer, aunque falle el JS de la página.
+/factura/*
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+/resena/*
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow

@@ -32,3 +32,15 @@ export type UnsubscribeState = 'confirm' | 'sending' | 'done' | 'not_found' | 'e
 export type SubmitResult =
   | { status: 'saved' | 'already_reviewed' | 'not_found' }
   | { status: 'rejected'; message: string };
+
+/** What the page sends to the API; `alt_ref` is the honeypot. */
+export interface ReviewSubmission {
+  rating: number;
+  comment: string;
+  avatarId: string;
+  alt_ref: string;
+}
+
+export interface FlowProps {
+  token: string;
+}

@@ -12,6 +12,8 @@ export interface CourseReviewsData {
   summary: { average: number | null; count: number };
   items: CourseReviewItem[];
   total: number;
+  /** More pages to ask for ("Ver más"). */
+  hasMore: boolean;
 }
 
 export interface CourseReviewsProps {

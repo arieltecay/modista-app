@@ -4,7 +4,7 @@ import type { ReviewDraft, ReviewInvitationView, ReviewPageState, ReviewPath, Su
 export const COMMENT_MIN = 10;
 export const COMMENT_MAX = 1000;
 
-const PATH = /^\/resena\/([^/]+)(\/baja)?\/?$/;
+const PATH = /^\/resena\/([^/]+)(\/baja)?\/*$/i;
 
 /** Token and page of `/resena/<token>` or `/resena/<token>/baja`; an empty token means the link is not valid. */
 export const parseReviewPath = (pathname: string): ReviewPath => {
@@ -14,7 +14,7 @@ export const parseReviewPath = (pathname: string): ReviewPath => {
 
 /** The star clicked in the email (`?rating=N`), or 0 when there is none or it is not 1 to 5. */
 export const ratingFromQuery = (search: string): number => {
-  const rating = Number(new URLSearchParams(search).get('rating') || NaN);
+  const rating = Number(new URLSearchParams(search).get('rating'));
   return Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : 0;
 };
 

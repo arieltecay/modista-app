@@ -2,8 +2,8 @@ export interface LandingFormState {
   fullName: string;
   email: string;
   celular: string;
-  /** Honeypot anti-bots */
-  website: string;
+  /** Honeypot anti-bots (`HoneypotField`) */
+  alt_ref: string;
 }
 
 export type LandingFormField = 'fullName' | 'email' | 'celular';

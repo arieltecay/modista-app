@@ -11,6 +11,9 @@ import { getOptimizedUrl } from '../../utils/image-utils';
 import { hasMarketingConsent } from '../../utils/privacy-consent';
 import { useCourseDetail } from './hooks/use-course-detail';
 import CourseDetailV2Skeleton from './components/CourseDetailV2Skeleton';
+import { CourseReviews } from './components/CourseReviews';
+import { useCourseReviews } from './hooks/use-course-reviews';
+import { buildAggregateRating } from './utils/reviewsSchema';
 import { createAttemptId, reportEnrollmentFailure } from '../../services/enrollmentDiagnostics';
 
 // A nivel de MÓDULO (no dentro del componente): un lazy() creado en cada render haría que el
@@ -34,6 +37,7 @@ const InscriptionForm = lazy(() =>
  */
 function CourseDetailV2() {
   const vm = useCourseDetail();
+  const { reviews, loadMore, loadingMore } = useCourseReviews(vm.course?.id);
 
   // Visibilidad del sticky CTA móvil: se oculta al llegar al formulario
   const [showMobileCTA, setShowMobileCTA] = useState(true);
@@ -133,6 +137,7 @@ function CourseDetailV2() {
             availability: 'https://schema.org/InStock',
           },
           image: getOptimizedUrl(course.imageUrl, 1200, 630),
+          aggregateRating: buildAggregateRating(reviews?.summary ?? null),
         }}
       />
 
@@ -226,6 +231,11 @@ function CourseDetailV2() {
             </div>
           </aside>
         </div>
+
+        {/* Reseñas aprobadas: prueba social antes del formulario. Sin reseñas, no se muestra nada. */}
+        {reviews && reviews.summary.count > 0 && (
+          <CourseReviews reviews={reviews} onLoadMore={() => void loadMore()} loadingMore={loadingMore} />
+        )}
 
         {/* Form de inscripción (componente probado, cadena de conversión intacta) */}
         {shouldShowInscription(course.price) && (

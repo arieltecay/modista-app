@@ -14,7 +14,7 @@ import {
 } from './utils/privacy-consent';
 import { isPrivateDocumentPath } from './utils/privateRoutes';
 
-// La URL de la factura lleva un token secreto: esa página se monta sin App ni trackers (ver privateRoutes.ts).
+// La factura y el link de reseña llevan un token secreto: se montan sin App ni trackers (ver privateRoutes.ts).
 const isPrivateDocument = isPrivateDocumentPath(window.location.pathname);
 
 // Bloquea los trackers opcionales y limpia identificadores previos hasta obtener consentimiento.
@@ -116,10 +116,11 @@ if (!isPrivateDocument) {
 const root = createRoot(document.getElementById('root'));
 
 if (isPrivateDocument) {
-  import('./pages/Invoice').then(({ default: InvoicePage }) => {
+  const loadPage = window.location.pathname.startsWith('/resena/') ? import('./pages/Review') : import('./pages/Invoice');
+  loadPage.then(({ default: PrivatePage }) => {
     root.render(
       <StrictMode>
-        <InvoicePage />
+        <PrivatePage />
       </StrictMode>,
     );
   });

@@ -13,6 +13,8 @@ describe('isKnownRoute', () => {
     '/lp/camisas',
     '/payment/success',
     '/factura/tok',
+    '/resena/tok',
+    '/resena/tok/baja',
     '/Cursos/abc',
     '/LP/camisas',
   ])('accepts %s', (path) => expect(isKnownRoute(path)).toBe(true));

@@ -13,8 +13,8 @@ export interface InscriptionFormData {
   apellido: string;
   email: string;
   celular: string;
-  /** Honeypot anti-bots: invisible, debe quedar vacío */
-  website: string;
+  /** Honeypot anti-bots (`HoneypotField`): invisible, debe quedar vacío */
+  alt_ref: string;
 }
 
 export interface InscriptionFormErrors {

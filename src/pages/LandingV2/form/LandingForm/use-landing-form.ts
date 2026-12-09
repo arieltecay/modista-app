@@ -14,6 +14,7 @@ import { trackV2 } from '../../hooks/use-landing-tracking';
 import type { LandingFormField, LandingFormState, SubmitPhase, FormMessageState } from './types';
 import type { AppliedCoupon, CourseData, LandingPageData } from '../../types';
 import { payableAmount } from '../../../../utils/couponCheck';
+import { HONEYPOT_FIELD } from '../../../../components/HoneypotField';
 import type { CreateLandingInscriptionData } from '../../../../services/types';
 
 export interface UseLandingFormArgs {
@@ -36,7 +37,7 @@ let hasTrackedFormStart = false;
  *   redirect_to_payment → delay 1500ms → redirect a MercadoPago.
  */
 export const useLandingForm = ({ course, landing, appliedCoupon }: UseLandingFormArgs) => {
-  const [formData, setFormData] = useState<LandingFormState>({ fullName: '', email: '', celular: '', website: '' });
+  const [formData, setFormData] = useState<LandingFormState>({ fullName: '', email: '', celular: '', alt_ref: '' });
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<LandingFormField, string>>>({});
   const [touched, setTouched] = useState<Partial<Record<LandingFormField, boolean>>>({});
   const [phase, setPhase] = useState<SubmitPhase>('idle');
@@ -62,10 +63,10 @@ export const useLandingForm = ({ course, landing, appliedCoupon }: UseLandingFor
     celular: validatePhone,
   };
 
-  const setFieldValue = (name: LandingFormField | 'website', value: string) => {
+  const setFieldValue = (name: LandingFormField | typeof HONEYPOT_FIELD, value: string) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
     // Validación en vivo solo si el campo ya fue tocado (no agresiva al tipear)
-    if (name !== 'website' && touched[name]) {
+    if (name !== HONEYPOT_FIELD && touched[name]) {
       setFieldErrors((prev) => ({ ...prev, [name]: VALIDATORS[name](value) || undefined }));
     }
   };
@@ -146,7 +147,7 @@ export const useLandingForm = ({ course, landing, appliedCoupon }: UseLandingFor
         landingPageId: (landing._id || landing.id || '') as string,
         couponCode: appliedCoupon?.code,
         ...getEnrollmentAttribution(),
-        website: formData.website,
+        [HONEYPOT_FIELD]: formData.alt_ref,
         enrollmentAttemptId: attemptId,
       };
 

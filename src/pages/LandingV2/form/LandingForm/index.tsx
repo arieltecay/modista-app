@@ -1,6 +1,7 @@
 import React from 'react';
 import Spinner from '../../../../components/Spinner';
 import CouponField from '../../../../components/CouponField';
+import { HONEYPOT_FIELD, HoneypotField } from '../../../../components/HoneypotField';
 import { useCouponAvailability } from '../../../../components/InscriptionForm/useCouponAvailability';
 import { formatArs } from '../../../../utils/formatArs';
 import { useLandingForm } from './use-landing-form';
@@ -84,18 +85,7 @@ const LandingForm: React.FC<LandingFormProps> = ({ course, landing, accessLabel,
         );
       })}
 
-      {/* Honeypot anti-bots: invisible para humanos, los bots lo completan.
-          Si llega con valor, el backend responde éxito falso sin crear nada. */}
-      <input
-        type="text"
-        name="website"
-        value={form.formData.website}
-        onChange={(e) => form.setFieldValue('website', e.target.value)}
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        className="absolute -left-[9999px] w-0 h-0 opacity-0 pointer-events-none"
-      />
+      <HoneypotField value={form.formData.alt_ref} onChange={(e) => form.setFieldValue(HONEYPOT_FIELD, e.target.value)} />
 
       {(couponsAvailable || appliedCoupon) && (
         <CouponField

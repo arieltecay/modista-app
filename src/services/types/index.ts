@@ -192,8 +192,8 @@ export interface CreateInscriptionData {
     sessionId?: string;
     metaFbc?: string;
     metaFbp?: string;
-    /** Honeypot anti-bots: campo invisible, debe viajar vacío */
-    website?: string;
+    /** Honeypot anti-bots (`HoneypotField`): campo invisible, debe viajar vacío */
+    alt_ref?: string;
     /** Código del intento que ve la persona; une su reclamo con los logs de Axiom. */
     enrollmentAttemptId?: string;
 }
@@ -215,8 +215,8 @@ export interface CreateLandingInscriptionData {
     sessionId?: string;
     metaFbc?: string;
     metaFbp?: string;
-    /** Honeypot anti-bots: campo invisible, debe viajar vacío */
-    website?: string;
+    /** Honeypot anti-bots (`HoneypotField`): campo invisible, debe viajar vacío */
+    alt_ref?: string;
     /** Código del intento que ve la persona; une su reclamo con los logs de Axiom. */
     enrollmentAttemptId?: string;
 }

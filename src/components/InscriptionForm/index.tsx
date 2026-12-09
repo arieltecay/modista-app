@@ -13,6 +13,7 @@ import { createAttemptId, reportEnrollmentFailure, withAttemptCode } from '../..
 import Spinner from '../Spinner';
 import TurnoSelector from '../TurnoSelector';
 import CouponField from '../CouponField';
+import { HoneypotField } from '../HoneypotField';
 import { useCouponAvailability } from './useCouponAvailability';
 import { payableAmount } from '../../utils/couponCheck';
 import { formatArs } from '../../utils/formatArs';
@@ -29,7 +30,7 @@ const InscriptionForm: React.FC<InscriptionFormProps> = ({ course }) => {
     apellido: '',
     email: '',
     celular: '',
-    website: '', // honeypot anti-bots
+    alt_ref: '', // honeypot anti-bots (HoneypotField)
   });
   const [selectedTurnoId, setSelectedTurnoId] = useState<string | null>(null);
   const [errors, setErrors] = useState<InscriptionFormErrors>({});
@@ -192,7 +193,7 @@ const InscriptionForm: React.FC<InscriptionFormProps> = ({ course }) => {
       }
 
       setFormMessage({ type: 'success', text: '¡Gracias por inscribirte! Revisa tu correo para ver la confirmación. Nos pondremos en contacto contigo pronto.' });
-      setFormData({ nombre: '', apellido: '', email: '', celular: '', website: '' });
+      setFormData({ nombre: '', apellido: '', email: '', celular: '', alt_ref: '' });
       setSelectedTurnoId(null);
 
     } catch (error) {
@@ -378,18 +379,7 @@ const InscriptionForm: React.FC<InscriptionFormProps> = ({ course }) => {
                 </div>
               )}
 
-              {/* Honeypot anti-bots: invisible para humanos, los bots lo completan.
-                  Si llega con valor, el backend responde éxito falso sin crear nada. */}
-              <input
-                type="text"
-                name="website"
-                value={formData.website}
-                onChange={handleChange}
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-                className="absolute -left-[9999px] w-0 h-0 opacity-0 pointer-events-none"
-              />
+              <HoneypotField value={formData.alt_ref} onChange={handleChange} />
 
               {!isFree && (couponsAvailable || appliedCoupon) && (
                 <CouponField

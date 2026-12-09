@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import { getPublicInvoice } from '../../services/invoice/invoiceService';
 import type { InvoiceLoadState } from './types';
 
-const TOKEN_IN_PATH = /^\/factura\/([^/]+)\/?$/;
+const TOKEN_IN_PATH = /^\/factura\/([^/]+)\/*$/i;
 
 /** Loads the invoice named by the current url and draws its ARCA QR. `reload` retries after an error. */
 export const useInvoice = (): { state: InvoiceLoadState; reload: () => void } => {

@@ -12,6 +12,25 @@ const html = () =>
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
 
 describe('renderPage', () => {
+  it('serves token pages (invoice, review) with no-referrer and noindex, without calling the API', async () => {
+    for (const user of [HUMAN, BOT]) {
+      for (const pathname of [`/resena/${'a'.repeat(64)}`, `/Resena/${'a'.repeat(64)}/baja`, `/factura/${'b'.repeat(64)}`]) {
+        const fetchApi = vi.fn();
+        const response = await renderPage({ ...user, pathname }, html(), fetchApi, API);
+        expect(response.status, pathname).toBe(200);
+        expect(response.headers.get('referrer-policy'), pathname).toBe('no-referrer');
+        expect(response.headers.get('x-robots-tag'), pathname).toBe('noindex, nofollow');
+        expect(await response.text()).toBe(INDEX_HTML);
+        expect(fetchApi).not.toHaveBeenCalled();
+      }
+    }
+  });
+
+  it('leaves the headers of public pages alone', async () => {
+    const response = await renderPage({ ...HUMAN, pathname: '/cursos' }, html(), vi.fn(), API);
+    expect(response.headers.get('referrer-policy')).toBeNull();
+  });
+
   it('writes the fixed copy of a known page without calling the API', async () => {
     const fetchApi = vi.fn();
     const response = await renderPage({ ...HUMAN, pathname: '/tarifario' }, html(), fetchApi, API);

@@ -1,5 +1,6 @@
 import { buildCourseMeta, buildLandingMeta, getStaticPageMeta, injectMeta, normalizePath } from './meta';
 import { isKnownRoute } from './routes';
+import { isPrivateDocumentPath } from '../../utils/privateRoutes';
 import { buildSitemap } from './sitemap';
 import type { ApiFetch, PageMeta, PageRequest, SeoCourse, SeoLanding } from './types';
 
@@ -128,6 +129,14 @@ export const renderPage = async (
   apiUrl: string,
 ): Promise<Response> => {
   if (!page.ok || !page.headers.get('content-type')?.includes('text/html')) return page;
+  // Token urls (invoice, review link): no meta to write, but no search engine nor Referer either.
+  // `public/_headers` does not reach responses built by a Function, so the headers are set here.
+  if (isPrivateDocumentPath(request.pathname)) {
+    const headers = new Headers(page.headers);
+    headers.set('Referrer-Policy', 'no-referrer');
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return new Response(page.body, { status: page.status, headers });
+  }
   // The service worker precaches `/index.html` (Cloudflare redirects it to `/`) with `fetch()`: that copy is the shell
   // for every route, so it must stay generic or the home tags linger on other pages.
   if (request.fetchDest && request.fetchDest !== 'document') return page;

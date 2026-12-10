@@ -59,6 +59,21 @@ describe('renderPage', () => {
     expect(await (await renderPage({ ...BOT, pathname: '/cursos/c-1' }, html(), empty, API)).text()).toBe(INDEX_HTML);
   });
 
+  it('waits for a cold API start (~3 s on Vercel) before falling back to the generic shell', async () => {
+    const coldApi = vi.fn(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((resolve, reject) => {
+          const timer = setTimeout(() => resolve(json([COURSE])), 2000);
+          init?.signal?.addEventListener('abort', () => {
+            clearTimeout(timer);
+            reject(init.signal?.reason);
+          });
+        }),
+    );
+    const response = await renderPage({ ...BOT, pathname: '/cursos/c-1' }, html(), coldApi, API);
+    expect(await response.text()).toContain('<title>Batas para todos | Modista App</title>');
+  }, 10_000);
+
   it('does not touch routes without meta or non-HTML responses', async () => {
     const fetchApi = vi.fn();
     expect(await (await renderPage({ ...BOT, pathname: '/payment/success' }, html(), fetchApi, API)).text()).toBe(

@@ -18,6 +18,8 @@ La app es una SPA: Google tarda en renderizarla y WhatsApp, Facebook e Instagram
 - **Ruta nueva en `App.tsx` → agregarla a `KNOWN_ROUTES`** (`src/services/seo/routes.ts`); si no, Google recibe 404. `routes.test.ts` lo controla.
 - **Usar `html.replace(..., () => tags)` con función:** un `$` del CMS rompe el HTML si se pasa un string.
 - **No inyectar si `Sec-Fetch-Dest` no es `document`.** El SW precachea `/index.html`, Cloudflare lo redirige a `/` y esa copia es el shell de todas las rutas: con tags de la home, quedaban duplicados en cada página servida por el SW (visto en producción el 2026-11-29).
+- **Timeout de la API en el edge: 5 s, no menos.** La API en frío tarda ~3 s; con 1,5 s Google recibía el shell genérico y marcaba cursos como duplicados (2026-12-10). Solo esperan bots y el sitemap.
+- **La API debe dejar a Google leer sus GET públicos** (`robots.txt` de la API, `routes/robots`): si no, Google renderiza "Network Error" y marca Soft 404 (2026-12-10).
 - **La lógica y los tests van en `src/services/seo/`**, no en `functions/`: un `*.test.ts` dentro de `functions/` rompe el deploy.
 
 ## Verificar después de un cambio

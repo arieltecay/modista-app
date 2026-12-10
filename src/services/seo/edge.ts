@@ -4,7 +4,11 @@ import { isPrivateDocumentPath } from '../../utils/privateRoutes';
 import { buildSitemap } from './sitemap';
 import type { ApiFetch, PageMeta, PageRequest, SeoCourse, SeoLanding } from './types';
 
-const API_TIMEOUT_MS = 1500;
+/**
+ * Only crawlers and the sitemap wait for the API. A cold Vercel start takes ~3 s: with 1.5 s,
+ * Google got the generic shell and flagged courses as duplicates (Search Console, 2026-12-10).
+ */
+const API_TIMEOUT_MS = 5000;
 
 /**
  * Search engines and link-preview bots. Only they wait for the API: people (and the paid landing's LCP)
@@ -58,7 +62,7 @@ const toSeoCourse = (course: ApiCourse): SeoCourse => ({
   id: course.uuid || course.id || course._id || '',
 });
 
-/** Short timeout and edge cache: a slow API must never delay the page. */
+/** Timeout and edge cache: people never wait for this call (crawlers and sitemap only). */
 const requestJson = async <T>(fetchApi: ApiFetch, url: string): Promise<ApiAnswer<T>> => {
   try {
     const init = { signal: AbortSignal.timeout(API_TIMEOUT_MS), cf: { cacheTtl: 300, cacheEverything: true } };

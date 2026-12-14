@@ -20,6 +20,7 @@ La app es una SPA: Google tarda en renderizarla y WhatsApp, Facebook e Instagram
 - **No inyectar si `Sec-Fetch-Dest` no es `document`.** El SW precachea `/index.html`, Cloudflare lo redirige a `/` y esa copia es el shell de todas las rutas: con tags de la home, quedaban duplicados en cada página servida por el SW (visto en producción el 2026-11-29).
 - **Timeout de la API en el edge: 5 s, no menos.** La API en frío tarda ~3 s; con 1,5 s Google recibía el shell genérico y marcaba cursos como duplicados (2026-12-10). Solo esperan bots y el sitemap.
 - **La API debe dejar a Google leer sus GET públicos** (`robots.txt` de la API, `routes/robots`): si no, Google renderiza "Network Error" y marca Soft 404 (2026-12-10).
+- **A los bots, `/cursos/:id` les lleva el curso en `<script id="seo-course">`** (`courseSeed/`), con los datos de la lista pública: la página se arma sin esperar a la API y la completa después (descripción larga). Sin eso, Google renderizaba la página vacía si la API tardaba, y la marcaba como Soft 404 (2026-12-14). A las personas no se les manda. Solo lleva los campos de `SEED_FIELDS`: la lista pública también trae `coursePaid` (link del contenido pago), que no debe quedar en el HTML. Con seed, un error de la API no se muestra: un curso recién desactivado puede verse hasta 5 min (la misma caché que ya da 200 al bot).
 - **La lógica y los tests van en `src/services/seo/`**, no en `functions/`: un `*.test.ts` dentro de `functions/` rompe el deploy.
 
 ## Verificar después de un cambio

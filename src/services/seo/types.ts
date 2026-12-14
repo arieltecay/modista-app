@@ -28,6 +28,8 @@ export interface PageMeta {
   url: string;
   image: string;
   type: 'website' | 'product';
+  /** Course data for the page itself (crawlers only): see `courseSeed`. */
+  seed?: Record<string, unknown>;
 }
 
 /** What the edge needs from the incoming request. */

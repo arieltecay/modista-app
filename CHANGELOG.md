@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- SEO: los cursos le llegan a Google con sus datos en el HTML y se ven completos aunque la API tarde (Soft 404 del 14-12). (fix/seo-course-seed)
 - SEO: el edge espera hasta 5 s a la API en frío; Google ya no recibe la página genérica en los cursos. (fix/seo-edge-cold-start)
 - Reseñas de cursos: página `/resena/<token>` (estrellas, comentario y avatar) y baja `/resena/<token>/baja` desde el mail; cada curso muestra sus reseñas aprobadas y el promedio en el JSON-LD. (feat/course-reviews-app)
 - Quien se inscribe desde TikTok, Instagram o Facebook ya no queda bloqueada por el campo anti-bots: su nombre (`alt_ref`) no se autocompleta. (fix/honeypot-autofill)

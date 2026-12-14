@@ -111,7 +111,8 @@ const resolveMeta = async (
   if (section === 'cursos') {
     const courses = await getCourses(fetchApi, apiUrl);
     const course = courses.find((item) => item.id === id);
-    if (course) return buildCourseMeta(course);
+    // The seed lets the page render without the API: a slow cold start made Google see an empty page (soft 404).
+    if (course) return { ...buildCourseMeta(course), seed: { ...course } };
     // An empty list may be an API outage: answering 404 then would deindex every course.
     return courses.length ? NOT_FOUND : null;
   }

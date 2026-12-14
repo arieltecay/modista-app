@@ -45,6 +45,22 @@ describe('renderPage', () => {
     expect(await response.text()).toContain('<title>Batas para todos | Modista App</title>');
   });
 
+  it('sends the course data to crawlers so Google sees the page even if the API is slow (soft 404)', async () => {
+    const fetchApi = vi.fn().mockResolvedValue(json([{ ...COURSE, price: 15000, coursePaid: 'https://drive/secret' }]));
+    const text = await (await renderPage({ ...BOT, pathname: '/cursos/c-1' }, html(), fetchApi, API)).text();
+    const seed = text.match(/<script id="seo-course" type="application\/json">(.*?)<\/script>/)?.[1];
+    expect(JSON.parse(seed ?? 'null')).toMatchObject({ id: 'c-1', title: 'Batas para todos', price: 15000 });
+    expect(text).not.toContain('coursePaid');
+  });
+
+  it('never sends course data on landings or fixed pages', async () => {
+    const fetchApi = vi.fn().mockResolvedValue(json({ data: { landing: { customTitle: 'Camisas' }, course: COURSE } }));
+    const landing = await (await renderPage({ ...BOT, pathname: '/lp/camisas' }, html(), fetchApi, API)).text();
+    const page = await (await renderPage({ ...BOT, pathname: '/tarifario' }, html(), vi.fn(), API)).text();
+    expect(landing).not.toContain('seo-course');
+    expect(page).not.toContain('seo-course');
+  });
+
   it('reads a landing from its public endpoint', async () => {
     const fetchApi = vi.fn().mockResolvedValue(json({ data: { landing: { customTitle: 'Camisas' }, course: COURSE } }));
     const response = await renderPage({ ...BOT, pathname: '/lp/camisas' }, html(), fetchApi, API);

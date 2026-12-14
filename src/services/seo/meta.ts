@@ -1,4 +1,5 @@
 import { getOptimizedUrl } from '../../utils/image-utils';
+import { renderCourseSeed } from './courseSeed';
 import { getLandingCopy } from './landing';
 import { DEFAULT_IMAGE, PAGE_COPY, SITE_NAME, SITE_URL } from './pages';
 import { toMetaDescription, toMetaTitle } from './text';
@@ -71,6 +72,7 @@ const renderTags = (meta: PageMeta): string => {
     `<title>${title}</title>`,
     `<link rel="canonical" href="${url}" />`,
     ...metas.map(([key, name, content]) => `<meta ${key}="${name}" content="${content}" />`),
+    ...(meta.seed ? [renderCourseSeed(meta.seed)] : []),
   ].join('\n  ');
 };
 

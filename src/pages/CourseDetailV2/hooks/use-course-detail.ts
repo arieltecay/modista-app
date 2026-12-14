@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getCourseById } from '../../../services/courses';
+import { readCourseSeed } from '../../../services/seo/courseSeed';
+import { getLoadError, getLoadStart } from '../utils/seededLoad';
 import type { Course } from '../../../types/course';
 import { trackCourseView } from '../../../services/analytics';
 import { isCourseFree, shouldShowInscription } from '../../../utils/courseUtils';
@@ -28,8 +30,10 @@ export interface UseCourseDetailResult {
  */
 export const useCourseDetail = (): UseCourseDetailResult => {
   const { id } = useParams();
-  const [course, setCourse] = useState<Course | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Crawlers get the course in the HTML (edge seed): the page renders even if the API is slow to wake up.
+  const [seed] = useState(() => readCourseSeed<Course>(typeof document === 'undefined' ? undefined : document, id));
+  const [course, setCourse] = useState<Course | null>(seed);
+  const [loading, setLoading] = useState(!seed);
   const [error, setError] = useState<string | null>(null);
   const [showStickyCTA, setShowStickyCTA] = useState(false);
   const { setActiveCourse } = useCourseContext();
@@ -54,8 +58,12 @@ export const useCourseDetail = (): UseCourseDetailResult => {
   useEffect(() => {
     const fetchCourse = async () => {
       if (!id) return;
+      // The API still completes the seed (long description); if it fails, the seeded page stays.
+      const seeded = seed?.id === id;
       try {
-        setLoading(true);
+        const start = getLoadStart(seed, seeded);
+        if (start.course) setCourse(start.course);
+        setLoading(start.loading);
         const foundCourse = await getCourseById(id);
         setCourse(foundCourse);
         if (foundCourse) {
@@ -63,7 +71,8 @@ export const useCourseDetail = (): UseCourseDetailResult => {
           setActiveCourse(foundCourse);
         }
       } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : 'Error desconocido');
+        const message = getLoadError(e, seeded);
+        if (message) setError(message);
       } finally {
         setLoading(false);
       }
@@ -71,7 +80,7 @@ export const useCourseDetail = (): UseCourseDetailResult => {
 
     fetchCourse();
     return () => setActiveCourse(null);
-  }, [id, setActiveCourse]);
+  }, [id, seed, setActiveCourse]);
 
   // Paso 1 del funnel propio: course_detail_view (una vez por curso, dedupe en tracker)
   useEffect(() => {

@@ -212,10 +212,35 @@ describe('renderSitemap', () => {
     expect(await response.text()).toContain('/cursos/c-1');
   });
 
-  it('serves the fixed pages with a short cache when the API fails', async () => {
-    const response = await renderSitemap(vi.fn().mockRejectedValue(new Error('down')), API);
+  it('retries once when the API fails and serves the courses', async () => {
+    const fetchApi = vi.fn().mockRejectedValueOnce(new Error('timeout')).mockResolvedValue(json([COURSE]));
+    const response = await renderSitemap(fetchApi, API);
+    expect(fetchApi).toHaveBeenCalledTimes(2);
     expect(response.status).toBe(200);
-    expect(response.headers.get('cache-control')).toBe('public, max-age=300');
-    expect(await response.text()).not.toContain('/cursos/');
+    expect(await response.text()).toContain('/cursos/c-1');
+  });
+
+  it('answers 503 instead of a sitemap without courses when the API keeps failing', async () => {
+    const outages = [
+      vi.fn().mockRejectedValue(new Error('down')),
+      vi.fn().mockImplementation(async () => new Response('error', { status: 500 })),
+      vi.fn().mockImplementation(async () => json({ message: 'not a list' })),
+    ];
+    for (const fetchApi of outages) {
+      const response = await renderSitemap(fetchApi, API);
+      expect(fetchApi).toHaveBeenCalledTimes(2);
+      expect(response.status).toBe(503);
+      expect(response.headers.get('retry-after')).toBe('600');
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(await response.text()).not.toContain('<urlset');
+    }
+  });
+
+  it('serves the fixed pages when the API answers an empty list', async () => {
+    const fetchApi = vi.fn().mockResolvedValue(json([]));
+    const response = await renderSitemap(fetchApi, API);
+    expect(fetchApi).toHaveBeenCalledTimes(1);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('/tarifario');
   });
 });

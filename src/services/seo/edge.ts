@@ -79,11 +79,14 @@ const getJson = async <T>(fetchApi: ApiFetch, url: string): Promise<T | null> =>
   return status >= 200 && status < 300 ? body : null;
 };
 
-/** Public course list. Never `/courses/:id`: that endpoint sends CAPI events. */
-const getCourses = async (fetchApi: ApiFetch, apiUrl: string): Promise<SeoCourse[]> => {
+/** Public course list, or `null` when the API failed. Never `/courses/:id`: that endpoint sends CAPI events. */
+const fetchCourses = async (fetchApi: ApiFetch, apiUrl: string): Promise<SeoCourse[] | null> => {
   const courses = await getJson<ApiCourse[]>(fetchApi, `${apiUrl}/courses`);
-  return Array.isArray(courses) ? courses.map(toSeoCourse) : [];
+  return Array.isArray(courses) ? courses.map(toSeoCourse) : null;
 };
+
+const getCourses = async (fetchApi: ApiFetch, apiUrl: string): Promise<SeoCourse[]> =>
+  (await fetchCourses(fetchApi, apiUrl)) ?? [];
 
 /**
  * The page does not exist for crawlers: an unknown route, a course missing from a non-empty public list,
@@ -156,8 +159,21 @@ export const renderPage = async (
   return new Response(injectMeta(await page.text(), meta), { status: page.status, headers });
 };
 
+/** Seconds Google should wait before asking for the sitemap again after an outage. */
+const SITEMAP_RETRY_AFTER_S = '600';
+
+/**
+ * One retry (a cold API may time out once), then 503. A 200 without courses made Google keep a
+ * 4-URL sitemap (Search Console, 2026-12-25); on a 503 it keeps the last good one and retries.
+ */
 export const renderSitemap = async (fetchApi: ApiFetch, apiUrl: string): Promise<Response> => {
-  const courses = await getCourses(fetchApi, apiUrl);
+  const courses = (await fetchCourses(fetchApi, apiUrl)) ?? (await fetchCourses(fetchApi, apiUrl));
+  if (!courses) {
+    return new Response('Sitemap temporarily unavailable', {
+      status: 503,
+      headers: { 'retry-after': SITEMAP_RETRY_AFTER_S, 'cache-control': 'no-store' },
+    });
+  }
   return new Response(buildSitemap(courses), {
     headers: {
       'content-type': 'application/xml; charset=utf-8',
